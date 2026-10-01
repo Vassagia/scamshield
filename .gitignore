@@ -1,7 +1,5 @@
-# ScamShield.ch — racine du dépôt (DEC-036)
-# Choix d'Ana : le dépôt contient uniquement Markdown et code.
-
-# Documents bureautiques et PDF (restent hors dépôt, dans le dossier local)
+# Le dépôt contient le code et la documentation Markdown.
+# Les documents Word et PDF restent en local, hors dépôt.
 *.doc
 *.docx
 *.dotx
@@ -13,15 +11,10 @@
 *.odt
 ~$*
 
-# Outil UML Astah : modèle binaire, profil, journaux et fichiers temporaires
+# Modèle binaire de l'outil UML
 *.asta
-*.class
-*.log
-01_CONCEPTION/astah_generation/logs/
-01_CONCEPTION/astah_generation/tmp/
-01_CONCEPTION/astah_generation/profile/
 
-# Secrets (le backend Laravel a aussi son propre .gitignore)
+# Secrets (l'application Laravel a aussi son propre .gitignore)
 .env
 .env.*
 !.env.example
