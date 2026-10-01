@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Règles de la table signalements, vérifiées dans MySQL (DEC-053 à DEC-055).
+ * Règles de la table signalements, vérifiées dans MySQL.
  */
 class SignalementTableTest extends TestCase
 {

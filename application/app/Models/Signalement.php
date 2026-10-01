@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Signalement déposé par un utilisateur sur un élément (DEC-053 à DEC-055).
+ * Signalement déposé par un utilisateur sur un élément.
  * Créé au statut EN_ATTENTE ; seuls les VALIDE alimentent la synthèse publique.
  */
 #[Fillable([
@@ -27,7 +27,7 @@ class Signalement extends Model
 
     public const CANAUX = ['APPEL', 'SMS', 'EMAIL', 'SITE_WEB'];
 
-    /** Une seule nature par signalement : l'objectif final de l'interlocuteur (DEC-042). */
+    /** Une seule nature par signalement : l'objectif final de l'interlocuteur. */
     public const NATURES_DEMANDE = [
         'ARGENT', 'IDENTIFIANTS', 'CODE_SECURITE', 'DONNEES_PERSONNELLES',
         'CLIC_LIEN', 'INSTALLATION_LOGICIEL', 'AUTRE',

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Table des décisions de modération : historique métier du POC (DEC-056 à DEC-058).
+ * Table des décisions de modération : historique métier du POC.
  * Une décision est définitive : pas de colonne updated_at.
  */
 return new class extends Migration

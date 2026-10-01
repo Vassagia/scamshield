@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Table d'association Utilisateur - Rôle (DEC-043 : cumul des rôles autorisé).
+ * Table d'association Utilisateur - Rôle (cumul des rôles autorisé).
  * Une ligne = un rôle attribué à un utilisateur.
  */
 return new class extends Migration

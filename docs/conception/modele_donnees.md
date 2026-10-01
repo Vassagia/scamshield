@@ -1,79 +1,114 @@
-# Modèle conceptuel — ScamShield.ch
+# Modèle de données
 
-Deuxième mise à jour après validation du 10.09.2026. Le noyau métier comprend exactement six entités. Les types, clés techniques et cardinalités signalées comme propositions restent à valider ; aucun SQL ni code n’est créé.
+Le modèle compte six entités. Elles sont réalisées en MySQL au moyen de migrations Laravel, et manipulées avec des modèles Eloquent.
 
-## Traduction physique future — 17.09.2026
+## Vue d'ensemble
 
-Selon la consigne pédagogique officielle consignée dans DEC-029, la modélisation conceptuelle reste nécessaire et le modèle existant est conservé. La base de données MySQL sera implémentée au moyen des migrations Laravel et manipulée principalement avec Eloquent, sans script SQL manuel. Sa traduction physique sera effectuée ultérieurement avec des migrations Laravel écrites en PHP ; les entités seront représentées par des modèles Eloquent et les relations définies avec Eloquent. Aucun script SQL manuel ne sera produit pour construire la base. Cette précision ne change aucune entité, aucun attribut métier ni aucune cardinalité du modèle conceptuel.
+```
+users ──< role_user >── roles
 
-## Noyau du POC : six entités
+users ──< signalements >── elements
+               │
+               ├──── categories
+               │
+               └──< decisions_moderation >── users (le modérateur)
+```
 
-| Entité | Attributs métier / techniques proposés | Relations et cardinalités |
+`──<` se lit « un vers plusieurs ». Un utilisateur dépose plusieurs signalements, un élément en reçoit plusieurs, une catégorie en classe plusieurs, et un signalement peut recevoir plusieurs décisions. Un utilisateur peut avoir plusieurs rôles, et un rôle être attribué à plusieurs utilisateurs.
+
+## Les tables
+
+### `users` — Utilisateur
+
+C'est la table fournie par Laravel : `id`, `name`, `email` (unique), `password` (chiffré), dates. Je l'adapterai quand les données demandées à l'inscription seront fixées.
+
+### `roles` — Rôle
+
+| Colonne | Type | Remarque |
 |---|---|---|
-| Utilisateur | Identifiant ; données de compte et d’authentification dont la structure reste À DÉCIDER ; date de création et état proposés | Dépose 0..N Signalements ; chaque signalement a 1 déclarant. Prend 0..N Décisions lorsqu’il est habilité comme modérateur. |
-| Rôle | Identifiant, libellé et description proposés | Rôle associé à 0..N Utilisateurs ; nombre de rôles par utilisateur et cumul À DÉCIDER. Le rôle minimal de modérateur est nécessaire ; le visiteur n’exige pas de compte stocké. |
-| Élément | Identifiant proposé ; type et valeur validés ; valeur normalisée nécessaire à la synthèse, méthode À DÉCIDER | Un Élément reçoit 0..N Signalements ; chaque Signalement concerne 1 Élément. Conservation d’un élément sans signalement À DÉCIDER. |
-| Signalement | Identifiant ; date du contact, canal, catégorie, identité prétendue facultative, nature de la demande suspecte, description factuelle ; statut ; date de dépôt proposée | 1 Utilisateur déclarant, 1 Élément ; 1 Catégorie proposée ; 0..N Décisions de modération. Catégories multiples éventuelles À DÉCIDER. |
-| Catégorie | Identifiant, libellé de l’arnaque suspectée, description proposée | Classe 0..N Signalements ; liste définitive et cardinalité finale À DÉCIDER. |
-| Décision de modération | Identifiant ; signalement concerné ; modérateur ; ancien statut ; nouveau statut ; justification ; date et heure — tous requis | Chaque décision concerne 1 Signalement et 1 modérateur Utilisateur habilité. Un signalement peut recevoir 0..N décisions, normalement une seule dans le parcours minimal. |
+| `id` | entier | clé primaire |
+| `code` | texte (50), unique | `MODERATEUR` ou `ADMINISTRATEUR`, utilisé par le programme |
+| `libelle` | texte (100) | affiché |
+| `description` | texte, facultatif | |
+| `created_at`, `updated_at` | date et heure | |
 
-Les informations du formulaire se répartissent entre Élément (type, valeur), Signalement (contact et description) et Catégorie. Cette séparation ne supprime aucun champ obligatoire à la saisie.
+### `role_user` — Attribution des rôles
 
-## Formulaire structuré validé
-
-| Information métier | Obligation / valeurs validées |
-|---|---|
-| Type de l’élément | Obligatoire : numéro de téléphone, adresse e-mail, nom de domaine ou URL |
-| Valeur de l’élément | Obligatoire |
-| Date du contact | Obligatoire |
-| Canal | Obligatoire : appel, SMS, e-mail ou site web |
-| Catégorie de l’arnaque suspectée | Obligatoire ; liste définitive À DÉCIDER |
-| Identité prétendue de l’interlocuteur | Facultative ; identité déclarée, non vérifiée |
-| Nature de la demande suspecte | Obligatoire : argent, identifiants, code de sécurité, données personnelles, clic sur un lien, installation d’un logiciel ou autre |
-| Description factuelle | Obligatoire |
-
-Aucun champ de téléversement : ni fichier justificatif ni capture dans le POC.
-Les informations métier ci-dessus sont validées. Longueurs, formats techniques, libellés/listes définitifs et choix simple ou multiple pour la nature de la demande restent À DÉCIDER ; les valeurs validées ci-dessus constituent la base commune.
-
-## Contraintes métier
-
-- Statuts du POC exclusivement EN_ATTENTE, VALIDE et REJETE ; création en EN_ATTENTE.
-- Seuls les VALIDE contribuent à la synthèse publique agrégée.
-- Ne pas exposer publiquement les entités Signalement ou Décision de modération : ni description, identité ni justification.
-- Déclarant et modérateur doivent être différents pour chaque décision.
-- Rejeter un doublon du même incident concernant le même élément par le même utilisateur ; plusieurs signalements sur un élément restent possibles.
-- Les critères communs de complétude, cohérence, comportement suspect, correspondance élément/contact, absence de doublon et absence d’abus s’appliquent avant validation ; voir [les règles métier](../00_STRATEGIE/06_Regles_Metier.md).
-- La validation atteste les critères de publication dans la synthèse, jamais une fraude certaine.
-- Plusieurs décisions peuvent exister sans imposer de parcours de révision au noyau ; modalités de révision À DÉCIDER.
-
-## Traçabilité du noyau
-
-Décision de modération conserve au minimum tous les champs obligatoires du tableau. Elle constitue l’historique métier du POC. Aucun Journal d’audit technique général n’est nécessaire à cette traçabilité.
-Accès privé à l’historique, conservation, protection contre l’altération et cohérence de l’enregistrement avec le statut restent À DÉCIDER. L’interface générale de consultation n’est pas obligatoire.
-
-## Évolutions possibles
-
-- **Contestation** : entité future, hors noyau ; identifiant, signalement, demandeur, motif, date et réponse envisageables. Cardinalités, droits, état et procédure À DÉCIDER. Aucun lien obligatoire de contestation dans le schéma du noyau.
-- **Journal d’audit technique général** : entité future, hors noyau ; événements, acteurs, objets, date/heure et contexte envisageables. Couverture, relations, accès et conservation À DÉCIDER. Ne remplace pas Décision de modération.
-- **Statuts EN_EXAMEN, A_COMPLETER et RETIRE** : seulement futurs.
-- **Indice numérique et niveau de risque** : résultats futurs soumis à une formule validée ; aucun stockage ni calcul requis dans le noyau.
-
-## Questions techniques ouvertes
-
-À DÉCIDER : champs du compte et authentification, préparation/cumul des rôles, types et contraintes physiques futurs à définir dans les migrations Laravel, formats/longueurs, normalisation et unicité, rapport domaine/URL, listes définitives, choix simple/multiple de nature de demande, détection du même incident, modalités d’agrégation des catégories et sens exact de la date du dernier signalement validé, droits privés, conservation/suppression, concurrence et révision.
-
-## Comparaison Décision de modération / Journal d’audit
-
-| Option | Intérêt | Coût et limite |
+| Colonne | Type | Remarque |
 |---|---|---|
-| Séparation future | Décision porte la justification métier ; journal peut suivre connexion, erreurs ou autres opérations transversales | Entité, volume, droits, conservation et corrélation supplémentaires ; risque de duplication |
-| Option minimale du POC | Conserver la décision avec tous les champs actés et ses liens | Ne documente pas tous les événements techniques ; suffit à la traçabilité métier décidée |
-| Recommandation | Conserver six entités du noyau et le journal comme évolution distincte | Conforme à DEC-022 ; aucune fusion automatique et aucune nouvelle entité obligatoire |
+| `user_id` | lien vers `users` | suppression en cascade |
+| `role_id` | lien vers `roles` | suppression en cascade |
+| `created_at`, `updated_at` | date et heure | date d'attribution |
 
-Un journal technique éventuel référencerait la décision sans dupliquer sa justification comme seconde vérité.
+Clé primaire sur le couple (`user_id`, `role_id`) : un même rôle ne peut pas être attribué deux fois à la même personne.
 
-## Modèle conceptuel à produire dans Astah
+### `elements` — Élément
 
-Six classes du noyau selon le tableau ; distinguer attributs métier validés et détails techniques proposés. Montrer Utilisateur–Signalement, Élément–Signalement, Catégorie–Signalement et Signalement–Décision avec les cardinalités indiquées. Relation Utilisateur–Rôle annotée À VALIDER pour le cumul.
-Contestation et Journal d’audit uniquement dans une vue d’évolution distincte. Aucune classe Preuve ou stockage de fichier dans le noyau.
-Aucun modèle physique ni migration généré ; vérifier types, clés, contraintes, cardinalités et conservation avant toute traduction physique au moyen des migrations Laravel écrites en PHP.
+| Colonne | Type | Remarque |
+|---|---|---|
+| `id` | entier | clé primaire |
+| `type` | liste : `TELEPHONE`, `EMAIL`, `DOMAINE`, `URL` | |
+| `valeur_normalisee` | texte (500), comparaison exacte (`utf8mb4_bin`) | voir la [normalisation](../06_choix_techniques.md#les-éléments-et-leur-normalisation) |
+| `created_at`, `updated_at` | date et heure | |
+
+Le couple (`type`, `valeur_normalisee`) est unique : chaque élément n'existe qu'une fois.
+
+### `categories` — Catégorie
+
+| Colonne | Type | Remarque |
+|---|---|---|
+| `id` | entier | clé primaire |
+| `code` | texte (50), unique | par exemple `HAMECONNAGE` |
+| `libelle` | texte (100) | par exemple « Hameçonnage (phishing) » |
+| `description` | texte, facultatif | |
+| `created_at`, `updated_at` | date et heure | |
+
+Les onze catégories sont insérées par un seeder.
+
+### `signalements` — Signalement
+
+| Colonne | Type | Remarque |
+|---|---|---|
+| `id` | entier | clé primaire |
+| `user_id` | lien vers `users` | le déclarant |
+| `element_id` | lien vers `elements` | |
+| `categorie_id` | lien vers `categories` | une seule catégorie |
+| `date_contact` | date | |
+| `canal` | liste : `APPEL`, `SMS`, `EMAIL`, `SITE_WEB` | |
+| `identite_pretendue` | texte (150), facultatif | ce que l'interlocuteur a prétendu être |
+| `nature_demande` | liste : `ARGENT`, `IDENTIFIANTS`, `CODE_SECURITE`, `DONNEES_PERSONNELLES`, `CLIC_LIEN`, `INSTALLATION_LOGICIEL`, `AUTRE` | une seule valeur |
+| `description` | texte | |
+| `statut` | liste : `EN_ATTENTE`, `VALIDE`, `REJETE` | `EN_ATTENTE` par défaut |
+| `created_at`, `updated_at` | date et heure | `created_at` est la date de dépôt |
+
+- **Même incident interdit** : le triplet (`user_id`, `element_id`, `date_contact`) est unique.
+- **Suppression bloquée** : impossible de supprimer un utilisateur, un élément ou une catégorie auquel un signalement est rattaché.
+- **Index** sur (`element_id`, `statut`), pour la recherche publique.
+
+### `decisions_moderation` — Décision de modération
+
+| Colonne | Type | Remarque |
+|---|---|---|
+| `id` | entier | clé primaire |
+| `signalement_id` | lien vers `signalements` | suppression bloquée |
+| `moderateur_id` | lien vers `users` | suppression bloquée |
+| `ancien_statut` | liste des trois statuts | |
+| `nouveau_statut` | liste des trois statuts | |
+| `justification` | texte | obligatoire |
+| `created_at` | date et heure | obligatoire, rempli automatiquement |
+
+Pas de colonne `updated_at` : une décision ne se modifie pas. Le modèle `DecisionModeration` refuse aussi toute modification ou suppression.
+
+## Ce que la base ne contrôle pas elle-même
+
+Deux règles sont contrôlées par le code de l'application, et prouvées par des tests :
+- **un modérateur ne peut pas décider sur son propre signalement** : il faudrait sinon comparer deux tables dans un déclencheur SQL ;
+- **le statut d'un signalement ne peut pas être choisi au dépôt** : le champ n'est pas remplissable depuis le formulaire.
+
+## Tables techniques de Laravel
+
+Laravel ajoute ses propres tables : `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` et `migrations`. Elles ne font pas partie du modèle métier.
+
+## Pour plus tard
+
+Une table de contestations et un journal technique général pourraient s'ajouter sans modifier les six tables existantes.

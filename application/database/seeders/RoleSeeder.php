@@ -6,7 +6,7 @@ use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 /**
- * Insère les deux rôles du POC (DEC-043).
+ * Insère les deux rôles du POC.
  * Idempotent : relancé plusieurs fois, il met à jour sans créer de doublon.
  */
 class RoleSeeder extends Seeder

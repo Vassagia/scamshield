@@ -6,7 +6,7 @@ use App\Models\Element;
 use InvalidArgumentException;
 
 /**
- * Normalise la valeur d'un élément selon son type (DEC-045).
+ * Normalise la valeur d'un élément selon son type.
  *
  * Cette classe transforme uniquement : elle ne juge pas si la valeur
  * est valide (format d'e-mail, numéro plausible…). Ce contrôle relève
@@ -27,7 +27,7 @@ class NormaliseurElement
 
     /**
      * Format international : séparateurs retirés ; tout « 00 » initial
-     * devient « + » (DEC-048) ; numéro suisse commençant par 0 → +41.
+     * devient « + » ; numéro suisse commençant par 0 → +41.
      */
     private function telephone(string $valeur): string
     {
@@ -69,7 +69,7 @@ class NormaliseurElement
     /**
      * Protocole et hôte en minuscules, sans ancre ni « / » final ;
      * chemin et paramètres conservés tels quels.
-     * Une URL sans protocole http ou https est refusée (DEC-049).
+     * Une URL sans protocole http ou https est refusée.
      */
     private function url(string $valeur): string
     {

@@ -1,86 +1,84 @@
 # ScamShield.ch
 
-## Projet et objectif
+Projet réalisé dans le cadre du cours C732 *Analyse des besoins et méthode* à l'ESIG (Groupe 8).
 
-ScamShield.ch est un POC de service suisse de réputation exposé par API REST. Il permet de rechercher un élément — numéro de téléphone, adresse e-mail, nom de domaine ou URL — et d’obtenir une synthèse publique agrégée des signalements validés.
+ScamShield.ch est le prototype d'un service suisse de réputation antifraude. On y recherche un **numéro de téléphone**, une **adresse e-mail**, un **nom de domaine** ou une **URL**, et on obtient une synthèse des signalements validés : combien, de quel type, à quand remonte le dernier. Les utilisateurs inscrits déposent des signalements, qu'un modérateur examine avant qu'ils comptent dans la synthèse.
 
-Le service de réputation est une restitution factuelle, pas une notation automatique nécessaire. La synthèse comprend, selon les données disponibles, l’élément normalisé, le nombre de signalements validés, les catégories principales, la date du dernier signalement validé et un message de prudence. Aucun signalement individuel, description, identité ni justification de modération n’est public.
+Les signalements individuels ne sont jamais publics, et une recherche sans résultat ne veut pas dire que l'élément est sûr.
 
-Le POC reste utile et démontrable sans score. L’indice numérique et le niveau de risque sont des évolutions conditionnées à une formule validée, hors noyau obligatoire.
+## Contenu du dépôt
 
-## État documentaire au 17.09.2026 — complété par la reprise du 24.09 ci-dessous
+```
+├── application/   l'application Laravel (API REST, base de données, tests)
+└── docs/          la documentation du projet
+```
 
-Le [CDC fonctionnel v1.2](04_DOC/ScamShield_ch_Cahier_des_charges_v1_2.docx) a été relu, corrigé, validé humainement et livré le 17.09.2026, selon confirmation d’Ana. Il devient la référence fonctionnelle officielle figée. Aucune modification sans nouvelle consigne pédagogique ou incohérence formellement confirmée. Les formats et mécanismes techniques non arbitrés restent À DÉCIDER.
-
-Aucun code n’est encore présent dans `02_DEV`. Aucune application ni route n’est implémentée ou testée. Aucune dépendance n’est installée par cette intervention.
-
-## Organisation et référence documentaire
-
-| Emplacement | Rôle |
+| Document | Contenu |
 |---|---|
-| AGENTS.md | Consignes, terminologie et invariants validés |
-| 00_STRATEGIE | Vision, besoin, utilisateurs, périmètre, fonctionnalités, règles et décisions |
-| 01_CONCEPTION | Cas d’utilisation, workflow, modèle, architecture et contrat API provisoire |
-| 02_DEV/backend et 02_DEV/frontend | Emplacements préparatoires vides ; ne constituent pas un choix définitif de racine Laravel ou Git |
-| 03_TESTS | Emplacement des tests, vide |
-| 04_DOC | Documents Word et PDF de remise |
-| 04_DOC/Livrable_S3_03-09-2026 | État historique à ne plus modifier |
-| 04_DOC/OLD_Versions | Archives à préserver |
-| 05_PRESENTATION | Emplacement de présentation, vide |
+| [Vision et besoin](docs/01_vision_et_besoin.md) | L'idée, le besoin, les utilisateurs |
+| [Périmètre](docs/02_perimetre.md) | Ce que le POC fait et ne fait pas |
+| [Fonctionnalités](docs/03_fonctionnalites.md) | F01 à F08 |
+| [Règles métier](docs/04_regles_metier.md) | Les règles, le formulaire, les critères de modération |
+| [Glossaire](docs/05_glossaire.md) | Le vocabulaire du projet |
+| [Choix techniques](docs/06_choix_techniques.md) | Mes choix de réalisation et leurs raisons |
+| [Cas d'utilisation](docs/conception/cas_utilisation.md) | UC01 à UC10 |
+| [Processus de signalement](docs/conception/workflow.md) | Le parcours d'un signalement et ses statuts |
+| [Modèle de données](docs/conception/modele_donnees.md) | Les tables |
+| [Routes de l'API](docs/conception/api.md) | A01 à A13 |
+| [Architecture](docs/conception/architecture.md) | Les composants et la sécurité |
+| [Maquettes](docs/conception/maquettes.md) | Les écrans |
+| [Traçabilité et tests](docs/conception/tracabilite.md) | Des besoins aux tests, et l'état d'avancement |
 
-Les Markdown actifs restent la documentation de travail évolutive. Les anciens documents, dont le rapport v0.2, restent conservés comme antécédents. Le futur rapport de projet est distinct du CDC : il décrira la démarche, la conception, les diagrammes UML, la réalisation, les tests, les résultats et les écarts éventuels. Le CDC ne doit pas être transformé rétroactivement en rapport technique.
+Le cahier des charges (v1.2, remis le 17 septembre 2026) n'est pas dans le dépôt : c'est un document Word, conservé avec les autres livrables.
 
-## Noyau obligatoire
+## Installer et lancer le projet
 
-Recherche publique et synthèse agrégée, création de compte, authentification, formulaire structuré sans fichier joint, dépôt, suivi personnel et modération avec décision justifiée conservée.
+**Prérequis** : Laragon (PHP 8.3, MySQL 8.4, Composer) et Git.
 
-Trois statuts uniquement : `EN_ATTENTE`, `VALIDE`, `REJETE`.
-Six entités : Utilisateur, Rôle, Élément, Signalement, Catégorie et Décision de modération.
-Le modérateur ne traite pas son propre signalement. Une validation confirme seulement le respect des critères de publication dans la synthèse ; elle ne certifie pas une fraude.
+1. Démarrer Laragon (« Start All ») pour lancer MySQL.
+2. Cloner le dépôt, puis dans le dossier `application` :
+   ```
+   composer install
+   copy .env.example .env
+   php artisan key:generate
+   ```
+3. Dans `.env`, configurer la connexion MySQL :
+   ```
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=scamshield
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+4. Créer les tables et les données de référence (Laravel propose de créer la base si elle n'existe pas) :
+   ```
+   php artisan migrate
+   php artisan db:seed
+   ```
+5. Lancer l'application :
+   ```
+   php artisan serve
+   ```
+   Elle répond sur http://127.0.0.1:8000.
 
-La gestion minimale du rôle de modérateur est nécessaire. Une interface administrative complète n’est pas obligatoire si les comptes de démonstration et leurs rôles sont préparés autrement ; méthode À DÉCIDER.
+## Lancer les tests
 
-Architecture prévue : Laravel, API REST, MySQL, client PHP consommant l’API, HTTP/JSON. La séparation client/API est logique à ce stade ; deux projets ou deux dépôts distincts ne sont pas décidés (précision DEC-032 du 24.09.2026). Le client ScamShield.ch est le premier consommateur ; l’ouverture aux tiers reste hors POC.
+Les tests utilisent une base MySQL séparée, `scamshield_test`. Il faut la créer une première fois :
 
-## Évolutions possibles
+```
+set DB_DATABASE=scamshield_test
+php artisan migrate
+```
 
-Indice numérique et niveau de risque après validation d’une formule ; contestation ; journal d’audit technique général ; interface générale d’historique avancée souhaitable ; administration avancée ; statuts EN_EXAMEN, A_COMPLETER et RETIRE. Aucun de ces parcours ne conditionne le fonctionnement du noyau.
+Ensuite, depuis `application` :
 
-## Prochaines étapes
+```
+php artisan test
+```
 
-1. Lire [le journal](00_STRATEGIE/07_Decisions.md), [le périmètre](00_STRATEGIE/04_Perimetre_POC.md) et [les règles](00_STRATEGIE/06_Regles_Metier.md).
-2. Arbitrer les détails techniques du [modèle](01_CONCEPTION/modele_donnees.md) et de l’[API](01_CONCEPTION/api.md), notamment l’authentification, sans redécider les informations métier validées.
-3. Compléter la validation du besoin à partir de résultats réels ; préserver les hypothèses non vérifiées.
-4. Préparer les tests d’acceptation et l’environnement avant une implémentation autorisée.
-5. Préparer le rapport de projet distinct et la présentation ; conserver le CDC livré inchangé.
+## Où en est le projet
 
-Aucun dépôt Git ni commit n’est créé par cette mise à jour.
-
-## Dossier de travail enrichi
-
-- **Niveau 1 :** cahier des charges fonctionnel, constitué des fichiers de stratégie, des scénarios et des maquettes à produire.
-- **Niveau 2 :** [mandat, pilotage, planning et couverture pédagogique](00_STRATEGIE/08_Pilotage_Couverture.md).
-- **Niveau 3 :** conception technique dans 01_CONCEPTION, avec [traçabilité, acceptation et futurs tests](01_CONCEPTION/tracabilite_acceptation.md).
-
-[Personas et parcours](00_STRATEGIE/03_Utilisateurs.md), [huit fonctions détaillées](00_STRATEGIE/05_Fonctionnalites.md), [dix UC](01_CONCEPTION/use_cases.md), [neuf maquettes à produire](01_CONCEPTION/maquettes.md), [glossaire](00_STRATEGIE/09_Glossaire.md).
-F07 est avancée souhaitable, hors noyau obligatoire ; le modérateur consulte l’historique nécessaire dans un contexte privé. F08 reste conceptuelle/future.
-
-Livraison du CDC v1.2 le **17.09.2026**, confirmée par Ana. La copie locale de référence est dans 04_DOC/ScamShield_ch_Cahier_des_charges_v1_2.docx. Aucun nouveau dépôt distant n’est effectué par Codex ; le chemin du dépôt distant n’a pas été vérifié. Supports pédagogiques : voir le pilotage.
-Statut fonctionnel courant : **CDC v1.2 validé, livré et figé** ; historique des versions dans le pilotage. La validation du CDC ne constitue pas une validation des diagrammes ni une exécution des tests.
-
-## Précisions actées le 17.09.2026
-
-Selon DEC-029, la modélisation conceptuelle reste nécessaire et MySQL est conservé. La base de données MySQL sera implémentée au moyen des migrations Laravel et manipulée principalement avec Eloquent, sans script SQL manuel.
-
-Selon DEC-030, le registre détaillé reste un outil interne dans 00_STRATEGIE/07_Decisions.md. Le tableau synthétique des décisions ne fait pas partie du CDC remis. Le CDC v1.2 ne contient plus cette annexe de décisions : son annexe A est intitulée « Routes API proposées ». Codex n’a effectué aucune suppression dans le Word. Les décisions fonctionnelles utiles restent exprimées dans les rubriques concernées du CDC et du futur rapport. Aucun Word/PDF ni code n’est modifié par cette mise à jour.
-## Reprise du 24.09.2026 — mémoire commune et début technique
-
-[Mémoire commune et handoff Claude dans Obsidian](obsidian://open?vault=AMM&file=800_PROJECT%2FESIG%2FESIG_2%2FDC7%2FC732%2F00_Memoire_Commune_ScamShield.md). Cette note rassemble l’état transmis par Ana, les prérequis, le retour C822, la méthode commune et la prochaine action, sans remplacer les descriptions détaillées locales.
-
-Le CDC v1.2 reste livré et figé. Aucun projet Laravel ScamShield, migration ou fichier SQL n’est présent dans l’inventaire officiel examiné. L’absence de table générée est confirmée par Ana, sans interrogation de MySQL ici. Les outils de génération UML préexistants ne sont pas du code du POC et sont préservés.
-
-Laragon est validé selon les vérifications transmises par Ana ; les versions et la distinction terminal Laragon/PowerShell Windows sont consignées dans la mémoire commune avec cette provenance. La version Laravel de l’exercice c132 n’est pas encore relevée. Les exercices c132 et C132demo1 doivent rester distincts de ScamShield.
-
-**Prochaine action avant toute création :** inspection complète de l’arborescence officielle, éléments cachés compris, contrôle Git en lecture seule, puis dans le terminal Laragon : `php C:\laragon\www\c132\artisan --version`. Décider ensuite seulement de l’emplacement du code et de la racine Git. Aucune création de projet, migration, base ou dépôt n’est autorisée par cette mise à jour documentaire.
-
-Objectif adopté : **obtenir 6 avec un projet maîtrisé, utile, cohérent, démontrable et documenté, sans gonfler le périmètre**. Voir [DEC-032 à DEC-034 et journal de session](00_STRATEGIE/07_Decisions.md), [garde-fous du pilotage](00_STRATEGIE/08_Pilotage_Couverture.md) et [matrice de preuves](01_CONCEPTION/tracabilite_acceptation.md).
+- **Réalisé** : environnement, base de données complète (six entités), données de référence (rôles et catégories), normalisation des éléments, 43 tests automatisés.
+- **En cours** : authentification, routes de l'API, modération.
+- **À venir** : interface web, collection Postman, données de démonstration, analyse des solutions existantes.

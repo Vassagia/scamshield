@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Catégorie d'arnaque suspectée (DEC-050). Chaque signalement en porte
- * une seule (DEC-051).
+ * Catégorie d'arnaque suspectée. Chaque signalement en porte
+ * une seule.
  */
 #[Fillable(['code', 'libelle', 'description'])]
 class Categorie extends Model

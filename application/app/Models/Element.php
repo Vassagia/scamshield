@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Élément signalé : téléphone, e-mail, domaine ou URL, sous forme normalisée
- * (DEC-045 à DEC-047).
+ * Élément signalé : téléphone, e-mail, domaine ou URL, sous forme normalisée.
  */
 #[Fillable(['type', 'valeur_normalisee'])]
 class Element extends Model
@@ -24,7 +23,7 @@ class Element extends Model
     /** Types acceptés, dans l'ordre du formulaire. */
     public const TYPES = [self::TELEPHONE, self::EMAIL, self::DOMAINE, self::URL];
 
-    /** Longueur maximale de la valeur normalisée (DEC-047). */
+    /** Longueur maximale de la valeur normalisée. */
     public const LONGUEUR_MAX = 500;
 
     /** Signalements portant sur cet élément. */

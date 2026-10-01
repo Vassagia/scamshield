@@ -1,286 +1,144 @@
-# Cas d’utilisation et scénarios — ScamShield.ch
+# Cas d'utilisation
 
-Spécifications issues de C1, synchronisées le 17.09.2026 avec le CDC v1.2 validé, livré et figé. Les scénarios détaillés sont validés comme spécifications documentaires, sans attester leur réalisation. Dix UC conservés pour huit fonctionnalités, avec UC08 comme capacité de soutien.
-UC01 et UC02 forment un seul parcours public et une seule requête. Le calcul de risque, éventuel et futur, reste interne ; aucun cas autonome de calcul.
+Le système est ScamShield.ch. Quatre acteurs l'utilisent : le visiteur, l'utilisateur inscrit, le modérateur et l'administrateur.
+
+| UC | Nom | Acteur principal | Fonctionnalité | Priorité |
+|---|---|---|---|---|
+| UC01 | Rechercher un élément | Visiteur | F01 | Obligatoire |
+| UC02 | Consulter la synthèse | Visiteur | F02 | Obligatoire |
+| UC03 | Créer un compte | Visiteur | F03 | Obligatoire |
+| UC04 | Se connecter | Utilisateur inscrit | F03 | Obligatoire |
+| UC05 | Déposer un signalement | Utilisateur inscrit | F04 | Obligatoire |
+| UC06 | Consulter ses signalements | Utilisateur inscrit | F05 | Obligatoire |
+| UC07 | Modérer un signalement | Modérateur | F06 | Obligatoire |
+| UC08 | Gérer les rôles | Administrateur | soutien à F03/F06 | Minimum obligatoire |
+| UC09 | Consulter l'historique de modération | Modérateur | F07 | Souhaitable |
+| UC10 | Contester une décision | à définir | F08 | Évolution future |
+
+UC01 et UC02 forment un seul parcours : une recherche renvoie directement la synthèse.
+
+Le diagramme des cas d'utilisation se trouve dans `ScamShield_CH_Use_Cases_v0.1.asta`, avec son explication dans `livrables/`. UC01 à UC07 forment la vue principale ; UC08, UC09 et UC10 sont annotés « soutien », « souhaitable » et « futur ». Je n'ai pas représenté de cas pour un calcul de risque, puisqu'il n'y en a pas.
+
+---
 
 ## UC01 — Rechercher un élément
 
-- **Identifiant et nom :** UC01 — Rechercher un élément.
-- **Objectif :** Rechercher un élément dans le périmètre autorisé.
-- **Acteur principal :** Visiteur.
-- **Acteurs secondaires :** Aucun.
-- **Déclencheur :** Une personne souhaite vérifier un contact.
-- **Préconditions :** Service accessible ; type et valeur disponibles.
-- **Postconditions :** Synthèse obtenue ou erreur compréhensible ; aucune création implicite de données.
-- **Scénario nominal proposé :**
+- **Acteur :** visiteur (ou toute personne, connectée ou non).
+- **Déclencheur :** la personne veut vérifier un contact suspect.
+- **Avant :** le service est accessible.
+- **Scénario :**
+  1. Le visiteur choisit le type d'élément et saisit la valeur.
+  2. Il lance la recherche.
+  3. Le système contrôle la valeur et la normalise.
+  4. Le système renvoie la synthèse (UC02).
+- **Variante :** aucun signalement validé : le système renvoie une synthèse vide avec le message de prudence.
+- **Erreurs :** format invalide (par exemple une URL sans `http://`) ou service indisponible : le système l'indique sans inventer de résultat.
+- **Après :** la synthèse est affichée ; la recherche ne crée aucune donnée.
+- **Règles :** RM03, RM07, RM14, RM16, RM25 · **Route :** A01 · **Tests :** TA01–TA03.
 
-1. Ouvrir la recherche.
-2. Choisir le type et saisir la valeur.
-3. Demander la recherche.
-4. Contrôler et normaliser la valeur.
-5. Retourner directement la synthèse UC02.
+## UC02 — Consulter la synthèse
 
-- **Scénarios alternatifs :** Aucun signalement validé : résultat vide prudent.
-- **Scénarios d’erreur :** Format invalide ou service indisponible : informer sans inventer un résultat.
-- **Règles métier associées :** [RM03, RM07, RM14, RM16](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F01](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Type et valeur, agrégats.
-- **Priorité d’implémentation :** Obligatoire.
-- **Traçabilité :** [A01](api.md), [TA01–TA03](tracabilite_acceptation.md).
-
-## UC02 — Consulter la réputation d’un élément
-
-- **Identifiant et nom :** UC02 — Consulter la réputation d’un élément.
-- **Objectif :** Consulter la réputation d’un élément dans le périmètre autorisé.
-- **Acteur principal :** Visiteur.
-- **Acteurs secondaires :** Aucun.
-- **Déclencheur :** Retour de la recherche UC01.
-- **Préconditions :** Type/valeur recherchés ; accès public.
-- **Postconditions :** Synthèse factuelle comprise, sans données individuelles.
-- **Scénario nominal proposé :**
-
-1. Recevoir les seuls agrégats de VALIDE.
-2. Afficher nombre, catégories et date disponibles.
-3. Afficher le message de prudence.
-4. Permettre une nouvelle recherche sans étape d’identifiant.
-
-- **Scénarios alternatifs :** Zéro validé : nombre zéro, catégories vides et date absente.
-- **Scénarios d’erreur :** Réponse indisponible : ne pas présenter un zéro comme résultat connu.
-- **Règles métier associées :** [RM07, RM14–RM16, RM21](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F02](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Élément normalisé et agrégats.
-- **Priorité d’implémentation :** Obligatoire.
-- **Traçabilité :** [A01](api.md), [TA02, TA03](tracabilite_acceptation.md).
+- **Acteur :** visiteur.
+- **Déclencheur :** le résultat de la recherche.
+- **Scénario :**
+  1. Le système calcule la synthèse à partir des seuls signalements validés.
+  2. Il affiche l'élément normalisé, le nombre de signalements validés, les catégories principales et la date du dernier.
+  3. Il affiche le message de prudence.
+  4. Le visiteur peut lancer une nouvelle recherche.
+- **Variante :** zéro signalement validé : nombre à zéro, pas de catégorie ni de date.
+- **Erreur :** si la réponse n'arrive pas, on n'affiche pas « zéro », comme si on savait qu'il n'y avait rien.
+- **Règles :** RM07, RM14–RM16, RM21 · **Route :** A01 · **Tests :** TA02, TA03.
 
 ## UC03 — Créer un compte
 
-- **Identifiant et nom :** UC03 — Créer un compte.
-- **Objectif :** Créer un compte dans le périmètre autorisé.
-- **Acteur principal :** Visiteur.
-- **Acteurs secondaires :** Aucun.
-- **Déclencheur :** Souhait de contribuer.
-- **Préconditions :** Service accessible ; contrat d’inscription à préciser.
-- **Postconditions :** Compte créé ou refus explicite.
-- **Scénario nominal proposé :**
+- **Acteur :** visiteur.
+- **Déclencheur :** la personne veut signaler.
+- **Scénario :**
+  1. Le visiteur ouvre l'inscription et fournit les informations demandées.
+  2. Le système les contrôle.
+  3. Le système crée le compte et le confirme.
+- **Erreurs :** données invalides ou compte déjà existant : la création est refusée avec un message clair.
+- **Règles :** RM04 · **Route :** A02 · **Test :** TA04.
 
-1. Ouvrir inscription.
-2. Fournir les données requises.
-3. Contrôler les informations.
-4. Créer le compte conforme.
-5. Confirmer les suites prévues au contrat.
+## UC04 — Se connecter
 
-- **Scénarios alternatifs :** Compte existant : réponse selon politique À DÉCIDER.
-- **Scénarios d’erreur :** Données invalides : erreur compréhensible ; création refusée.
-- **Règles métier associées :** [RM04](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F03](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Données de compte À DÉCIDER.
-- **Priorité d’implémentation :** Obligatoire.
-- **Traçabilité :** [A02](api.md), [TA04](tracabilite_acceptation.md).
+- **Acteur :** personne ayant un compte.
+- **Scénario :**
+  1. Elle saisit ses identifiants.
+  2. Le système les vérifie et ouvre l'accès selon ses rôles.
+  3. Elle accède à la fonction souhaitée.
+- **Erreur :** identifiants incorrects : accès refusé.
+- **Règles :** RM04, RM11 · **Route :** A03 · **Tests :** TA05, TA17.
 
-## UC04 — S’authentifier
+## UC05 — Déposer un signalement
 
-- **Identifiant et nom :** UC04 — S’authentifier.
-- **Objectif :** S’authentifier dans le périmètre autorisé.
-- **Acteur principal :** Personne possédant un compte.
-- **Acteurs secondaires :** Aucun.
-- **Déclencheur :** Souhait d’accéder aux fonctions privées.
-- **Préconditions :** Compte existant.
-- **Postconditions :** Connexion et droits établis ou accès refusé.
-- **Scénario nominal proposé :**
-
-1. Ouvrir la connexion.
-2. Fournir les données d’authentification.
-3. Vérifier ces données.
-4. Établir l’accès selon les permissions.
-5. Ouvrir la fonction souhaitée.
-
-- **Scénarios alternatifs :** Compte déjà connecté : conserver les droits autorisés.
-- **Scénarios d’erreur :** Connexion refusée ; récupération/expiration À DÉCIDER.
-- **Règles métier associées :** [RM04, RM11](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F03](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Identité du compte et droits.
-- **Priorité d’implémentation :** Obligatoire.
-- **Traçabilité :** [A03](api.md), [TA05, TA17](tracabilite_acceptation.md).
-
-## UC05 — Soumettre un signalement
-
-- **Identifiant et nom :** UC05 — Soumettre un signalement.
-- **Objectif :** Soumettre un signalement dans le périmètre autorisé.
-- **Acteur principal :** Utilisateur authentifié.
-- **Acteurs secondaires :** Modérateur ultérieurement.
-- **Déclencheur :** Demande de dépôt.
-- **Préconditions :** Connexion valide.
-- **Postconditions :** Signalement EN_ATTENTE lié au déclarant et à l’élément, sans contribution publique.
-- **Scénario nominal proposé :**
-
-1. Ouvrir le formulaire structuré.
-2. Choisir type, valeur et catégorie.
-3. Renseigner date, canal, nature, identité prétendue facultative et faits.
-4. Contrôler connexion et champs requis.
-5. Enregistrer EN_ATTENTE.
-6. Confirmer et proposer le suivi.
-
-- **Scénarios alternatifs :** Identité prétendue omise : dépôt possible si tous les champs obligatoires sont valides.
-- **Scénarios d’erreur :** Données manquantes ou connexion absente : refuser ; doublon traité selon RM13.
-- **Règles métier associées :** [RM01, RM02, RM04, RM05, RM13, RM19](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F04](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Formulaire métier complet sans fichier.
-- **Priorité d’implémentation :** Obligatoire.
-- **Traçabilité :** [A04](api.md), [TA06–TA08](tracabilite_acceptation.md).
+- **Acteur :** utilisateur inscrit et connecté.
+- **Scénario :**
+  1. Il ouvre le formulaire.
+  2. Il choisit le type d'élément, saisit sa valeur et choisit la catégorie.
+  3. Il indique la date du contact, le canal, la nature de la demande, éventuellement l'identité prétendue de l'interlocuteur, puis décrit les faits.
+  4. Le système vérifie la connexion et les champs.
+  5. Le système normalise l'élément, le crée s'il n'existe pas encore, et enregistre le signalement **en attente**.
+  6. Le système confirme le dépôt et propose le suivi.
+- **Variante :** sans identité prétendue, le dépôt reste possible.
+- **Erreurs :** champ manquant ou invalide, utilisateur non connecté, même incident déjà signalé (même élément, même date) : dépôt refusé.
+- **Après :** le signalement est lié au déclarant et à l'élément ; il ne compte pas dans la synthèse.
+- **Règles :** RM01, RM02, RM04, RM05, RM13, RM19, RM25 · **Route :** A04 · **Tests :** TA06–TA08, TA21.
 
 ## UC06 — Consulter ses signalements
 
-- **Identifiant et nom :** UC06 — Consulter ses signalements.
-- **Objectif :** Consulter ses signalements dans le périmètre autorisé.
-- **Acteur principal :** Utilisateur authentifié.
-- **Acteurs secondaires :** Aucun.
-- **Déclencheur :** Ouverture du suivi personnel.
-- **Préconditions :** Connexion valide.
-- **Postconditions :** Liste/détail personnels consultés, sans accès à autrui.
-- **Scénario nominal proposé :**
-
-1. Ouvrir Mes signalements.
-2. Identifier le compte connecté.
-3. Charger uniquement ses déclarations.
-4. Lire la liste et ouvrir un détail.
-5. Afficher formulaire et statut.
-
-- **Scénarios alternatifs :** Liste vide : expliquer l’absence de dépôt.
-- **Scénarios d’erreur :** Accès à la déclaration d’autrui : refuser selon politique 403/404 à valider.
-- **Règles métier associées :** [RM12, RM21](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F05](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Signalements personnels et états.
-- **Priorité d’implémentation :** Obligatoire.
-- **Traçabilité :** [A05, A06](api.md), [TA09–TA11](tracabilite_acceptation.md).
+- **Acteur :** utilisateur connecté.
+- **Scénario :**
+  1. Il ouvre « Mes signalements ».
+  2. Le système charge uniquement les signalements de ce compte.
+  3. Il ouvre un signalement et voit ce qu'il a déclaré et son statut.
+- **Variante :** aucun signalement : le système l'indique.
+- **Erreur :** tentative d'ouvrir le signalement de quelqu'un d'autre : refusé.
+- **Remarque :** un modérateur ou un administrateur suit ses propres signalements de la même façon. Ça ne lui donne pas le droit de les modérer.
+- **Règles :** RM12, RM21 · **Routes :** A05, A06 · **Tests :** TA09–TA11.
 
 ## UC07 — Modérer un signalement
 
-- **Identifiant et nom :** UC07 — Modérer un signalement.
-- **Objectif :** Modérer un signalement dans le périmètre autorisé.
-- **Acteur principal :** Modérateur.
-- **Acteurs secondaires :** Déclarant concerné, hors interaction nominale.
-- **Déclencheur :** Sélection d’un signalement à traiter.
-- **Préconditions :** Connexion, rôle et déclarant différent.
-- **Postconditions :** Décision motivée conservée, VALIDE ou REJETE ; agrégats conformes.
-- **Scénario nominal proposé :**
+- **Acteur :** modérateur.
+- **Avant :** il est connecté, il a le rôle de modérateur, et le signalement n'est pas le sien.
+- **Scénario :**
+  1. Il ouvre la file des signalements en attente, dont les siens sont exclus.
+  2. Il choisit un signalement.
+  3. Le système vérifie qu'il n'en est pas l'auteur.
+  4. Il lit le formulaire et les décisions éventuelles déjà prises.
+  5. Il applique les critères de modération.
+  6. Il choisit valider ou rejeter et écrit sa justification.
+  7. Le système enregistre la décision : ancien et nouveau statut, modérateur, date et heure.
+  8. Si le signalement est validé, il compte dans la synthèse.
+- **Variante :** les critères ne sont pas remplis : rejet motivé.
+- **Erreurs :** signalement personnel, justification absente ou rôle insuffisant : refusé.
+- **Règles :** RM06–RM11, RM13, RM15, RM22, RM24 · **Routes :** A07–A09 · **Tests :** TA12–TA16, TA20, TA22.
 
-1. Ouvrir la file autorisée.
-2. Sélectionner une déclaration.
-3. Contrôler l’absence d’auto-examen.
-4. Lire formulaire et historique nécessaire.
-5. Appliquer les critères minimaux actés et les trois critères complémentaires de vigilance de DEC-028.
-6. Décider et justifier.
-7. Enregistrer ancien/nouveau statut, modérateur, identifiant et date/heure.
-8. Actualiser la contribution à la synthèse.
+## UC08 — Gérer les rôles
 
-- **Scénarios alternatifs :** Rejet motivé si critères non satisfaits ; demande de complément seulement dans le parcours avancé non décidé.
-- **Scénarios d’erreur :** Auto-examen, justification absente, permission insuffisante : refus ; conflit concurrent À DÉCIDER.
-- **Règles métier associées :** [RM06–RM11, RM13, RM15, RM22](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F06](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Signalement, critères, Décision de modération.
-- **Priorité d’implémentation :** Obligatoire.
-- **Traçabilité :** [A07–A09](api.md), [TA12–TA16, TA20–TA23](tracabilite_acceptation.md).
+- **Acteur :** administrateur.
+- **Scénario :**
+  1. Il choisit un compte.
+  2. Le système vérifie son droit de gestion.
+  3. Il attribue ou retire un rôle.
+  4. Le système confirme le changement.
+- **Remarque :** dans le POC, les comptes de démonstration et leurs rôles peuvent être préparés autrement que par une interface d'administration. Attribuer un rôle d'administrateur ne donne jamais automatiquement le droit de modérer.
+- **Erreurs :** compte inexistant ou droit insuffisant : refusé.
+- **Règles :** RM11, RM23 · **Routes :** A10, A11 · **Test :** TA17.
 
-## UC08 — Gérer les utilisateurs et rôles
+## UC09 — Consulter l'historique de modération *(souhaitable)*
 
-- **Identifiant et nom :** UC08 — Gérer les utilisateurs et rôles.
-- **Objectif :** Gérer les utilisateurs et rôles dans le périmètre autorisé.
-- **Acteur principal :** Administrateur.
-- **Acteurs secondaires :** Utilisateur concerné selon opération.
-- **Déclencheur :** Besoin de préparer/gérer une habilitation.
-- **Préconditions :** Responsabilité d’administration ; mécanisme à définir.
-- **Postconditions :** Habilitation conforme ; pas de droit automatique de modération.
-- **Scénario nominal proposé :**
+- **Acteur :** modérateur.
+- **Scénario :**
+  1. Il choisit un signalement qu'il est autorisé à examiner.
+  2. Le système affiche les décisions : statuts, justifications, auteurs, dates.
+  3. Il revient au traitement. L'historique n'est jamais modifié.
+- **Variante :** aucune décision encore : le système l'indique.
+- **Erreur :** accès public ou non autorisé : refusé.
+- **Règles :** RM09, RM21, RM22, RM24 · **Route :** A12 · **Test :** TA18.
 
-1. Identifier le compte.
-2. Vérifier l’autorisation de gestion.
-3. Consulter les données nécessaires.
-4. Appliquer une opération autorisée.
-5. Confirmer et contrôler les droits résultants.
+## UC10 — Contester une décision *(évolution future)*
 
-- **Scénarios alternatifs :** Préparation des comptes de démonstration autrement que via interface complète.
-- **Scénarios d’erreur :** Compte absent, droit insuffisant ou attribution interdite : refuser ; détails À DÉCIDER.
-- **Règles métier associées :** [RM11, RM23](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [Soutien transversal à F03/F06 ; aucune neuvième fonction ajoutée](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Utilisateur et Rôle.
-- **Priorité d’implémentation :** Préparation minimale obligatoire ; interface future.
-- **Traçabilité :** [A10, A11](api.md), [TA17](tracabilite_acceptation.md).
+Une personne concernée exposerait le motif de son désaccord, et une personne habilitée instruirait la demande avant de motiver une réponse. Il faudrait d'abord définir qui peut contester, comment désigner un signalement qui n'est pas public et ce qu'entraîne une contestation acceptée. Rien de cela n'est réalisé dans le POC.
 
-## UC09 — Consulter l’historique de modération
-
-- **Identifiant et nom :** UC09 — Consulter l’historique de modération.
-- **Objectif :** Consulter l’historique de modération dans le périmètre autorisé.
-- **Acteur principal :** Modérateur habilité.
-- **Acteurs secondaires :** Autres habilitations À DÉCIDER.
-- **Déclencheur :** Besoin de comprendre une décision antérieure.
-- **Préconditions :** Contexte privé autorisé ; historique disponible.
-- **Postconditions :** Historique nécessaire consulté sans exposition publique.
-- **Scénario nominal proposé :**
-
-1. Sélectionner le signalement autorisé.
-2. Demander son historique.
-3. Contrôler l’habilitation.
-4. Afficher les décisions et justifications nécessaires.
-5. Revenir au traitement sans modifier l’historique.
-
-- **Scénarios alternatifs :** Historique vide : l’indiquer ; conservation indépendante de l’interface générale.
-- **Scénarios d’erreur :** Accès public ou non habilité : refuser.
-- **Règles métier associées :** [RM09, RM21, RM22](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F07](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Décisions, statuts, justification et date/heure.
-- **Priorité d’implémentation :** Interface avancée souhaitable ; trace obligatoire.
-- **Traçabilité :** [A12](api.md), [TA18](tracabilite_acceptation.md).
-
-## UC10 — Contester un signalement
-
-- **Identifiant et nom :** UC10 — Contester un signalement.
-- **Objectif :** Contester un signalement dans le périmètre autorisé.
-- **Acteur principal :** Demandeur À DÉCIDER.
-- **Acteurs secondaires :** Responsable du réexamen À DÉCIDER.
-- **Déclencheur :** Désaccord sur un signalement.
-- **Préconditions :** Procédure future et mécanisme privé d’identification à valider.
-- **Postconditions :** Réponse selon procédure future, aucun retrait automatique présumé.
-- **Scénario nominal proposé :**
-
-1. Identifier la déclaration selon un mécanisme futur autorisé.
-2. Présenter un motif.
-3. Contrôler la recevabilité.
-4. Faire instruire la demande.
-5. Motiver une réponse et appliquer les effets décidés.
-
-- **Scénarios alternatifs :** Irrecevabilité ou complément selon règles futures À DÉCIDER.
-- **Scénarios d’erreur :** Signalement absent ou accès non autorisé : comportement à spécifier sans rendre la déclaration publique.
-- **Règles métier associées :** [RM17, RM21](../00_STRATEGIE/06_Regles_Metier.md).
-- **Fonctionnalités associées :** [F08](../00_STRATEGIE/05_Fonctionnalites.md).
-- **Données manipulées :** Contestation conceptuelle et Signalement.
-- **Priorité d’implémentation :** Futur, non obligatoire.
-- **Traçabilité :** [A13](api.md), [TA19](tracabilite_acceptation.md).
-
-
-## Données et critères communs
-
-Le [formulaire et les critères actés](../00_STRATEGIE/06_Regles_Metier.md) sont la référence : type/valeur, date du contact, canal, catégorie, identité prétendue facultative, nature de demande et description factuelle, sans fichier joint.
-Les trois critères complémentaires de vigilance validés par DEC-028 ne remplacent pas les critères minimaux. Les trois statuts du noyau demeurent EN_ATTENTE, VALIDE et REJETE.
-
-## Diagrammes Astah à finaliser et valider
-
-Une première génération native v0.1 existe dans ScamShield_CH_Use_Cases_v0.1.asta ; elle n’atteste pas de validation visuelle ou UML par Ana. Frontières à ajouter et revue à mener selon conventions_uml.md. Cible de conception : frontière ScamShield.ch, acteurs externes Visiteur, Utilisateur authentifié, Modérateur, Administrateur ; UC01–UC07 dans la vue du noyau. UC08, UC09 et UC10 dans une vue complémentaire ou une zone clairement annotée « soutien », « souhaitable » ou « futur ».
-Associations selon les acteurs ci-dessus ; ne pas utiliser le backend ou MySQL comme acteurs humains. Ne pas supposer une généralisation de rôles tant que leur cumul n’est pas décidé.
-Limiter les relations include/extend à des dépendances justifiées ; ne pas dessiner de cas autonome pour calculer le risque. Les scénarios documentent le comportement détaillé.
-
-Traçabilité historique : ancienne recherche UC01 → UC01/UC02 ; ancien dépôt UC02 → UC05 ; ancien suivi UC03 → UC06 ; ancienne modération UC04 → UC07. Les livrables historiques restent inchangés.
-
-Le risque de faux positif, le conflit d’intérêts et la présence d’éléments factuels suffisamment précis ou potentiellement vérifiables sont des critères complémentaires de vigilance validés (DEC-028). Ils complètent les critères minimaux DEC-024/RM08 sans les remplacer. Aucun ne suffit isolément à valider une déclaration : le modérateur apprécie l’ensemble du contexte. « Vérifiable » n’exige aucune preuve téléversée ; aucun fichier justificatif n’est ajouté au POC. Le conflit d’intérêts inclut au minimum l’auto-examen déjà interdit.
-
-RM02/RM13 restent validées : le même utilisateur ne peut pas déposer plusieurs fois le même incident concernant le même élément. Les critères techniques permettant d’identifier ce même incident restent À DÉCIDER ; TA21 est conditionnel avant cette décision. Aucune comparaison naïve du texte libre n’est imposée. Plusieurs incidents concernant le même élément ou les déclarations de plusieurs utilisateurs sur ce même élément ne constituent pas, à eux seuls, un doublon.
-
-Le score ou la réputation du compte déclarant, l’utilisation automatique du comportement historique du compte, un nombre minimal de signalements concordants, un seuil de corroboration et un score de crédibilité restent des évolutions non actées. Ils demanderaient davantage de données et risqueraient d’introduire des biais ou une fausse objectivité.
-
-Les références TA23 d’UC07 renvoient au contrôle de conformité documentaire et technique transversal du noyau, associé à CA23 ; aucun test utilisateur supplémentaire n’est créé.
-
-
-## Conventions UML
-
-Les conventions de représentation et les limites de la génération Astah sont précisées dans [Conventions UML](conventions_uml.md).
-
-Précision UC06 : un modérateur ou administrateur connecté peut consulter ses propres signalements comme déclarant. UC07 lui interdit en revanche l’auto-examen et la décision sur son propre dépôt.
+- **Règles :** RM21 · **Route :** A13 · **Test :** TA19.

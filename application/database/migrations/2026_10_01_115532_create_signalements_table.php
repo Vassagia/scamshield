@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Table des signalements, table centrale du POC (DEC-053 à DEC-055).
+ * Table des signalements, table centrale du POC.
  */
 return new class extends Migration
 {
@@ -17,7 +17,7 @@ return new class extends Migration
         Schema::create('signalements', function (Blueprint $table) {
             $table->id();
 
-            // Liens : suppression bloquée tant qu'un signalement y est rattaché (DEC-055).
+            // Liens : suppression bloquée tant qu'un signalement y est rattaché.
             $table->foreignId('user_id')->constrained()->restrictOnDelete();       // déclarant
             $table->foreignId('element_id')->constrained()->restrictOnDelete();    // élément signalé
             $table->foreignId('categorie_id')->constrained('categories')->restrictOnDelete();
@@ -33,7 +33,7 @@ return new class extends Migration
             $table->enum('statut', ['EN_ATTENTE', 'VALIDE', 'REJETE'])->default('EN_ATTENTE');
             $table->timestamps();   // created_at = date de dépôt
 
-            // Même incident = même utilisateur, même élément, même date de contact (DEC-054).
+            // Même incident = même utilisateur, même élément, même date de contact.
             $table->unique(['user_id', 'element_id', 'date_contact'], 'signalements_meme_incident_unique');
 
             // Accélère la synthèse publique : signalements VALIDE d'un élément.

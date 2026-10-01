@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Table des éléments signalés (DEC-045 à DEC-047).
+ * Table des éléments signalés.
  * Un élément = une valeur normalisée d'un type donné, unique.
  * Plusieurs signalements peuvent pointer vers le même élément.
  */

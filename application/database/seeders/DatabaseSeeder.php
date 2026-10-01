@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Remplit la base avec les données de référence du POC.
      * Le compte de test fourni par Laravel est retiré : les comptes
-     * de démonstration restent À DÉCIDER (voir 07_Decisions.md).
+     * de démonstration restent à définir.
      */
     public function run(): void
     {

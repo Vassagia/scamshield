@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
- * Rôle attribuable à un utilisateur (DEC-043).
+ * Rôle attribuable à un utilisateur.
  * Le code est la valeur stable testée par l'application ; le libellé est affiché.
  */
 #[Fillable(['code', 'libelle', 'description'])]

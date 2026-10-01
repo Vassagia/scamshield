@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Garde-fou (DEC-052) : les tests s'exécutent sur MySQL, dans la base
+ * Garde-fou : les tests s'exécutent sur MySQL, dans la base
  * dédiée scamshield_test, jamais dans la base de travail scamshield.
  */
 class BaseDeTestTest extends TestCase

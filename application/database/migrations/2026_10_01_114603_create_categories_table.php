@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Table des catégories d'arnaque suspectée (DEC-050, DEC-051).
+ * Table des catégories d'arnaque suspectée.
  * Liste initiale insérée par CategorieSeeder ; une seule catégorie par signalement.
  */
 return new class extends Migration

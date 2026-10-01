@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests des règles de normalisation (DEC-045).
+ * Tests des règles de normalisation.
  * Chaque cas compare la sortie réelle de la classe à une valeur attendue
  * précise : si une règle est modifiée ou cassée, le test échoue.
  */
@@ -32,7 +32,7 @@ class NormaliseurElementTest extends TestCase
             'préfixe 0041' => ['0041 79 123 45 67', '+41791234567'],
             'déjà international' => ['+41 79 123 45 67', '+41791234567'],
             'international étranger' => ['+33 6 12 34 56 78', '+33612345678'],
-            'étranger saisi avec 00 (DEC-048)' => ['0033 6 12 34 56 78', '+33612345678'],
+            'étranger saisi avec 00' => ['0033 6 12 34 56 78', '+33612345678'],
         ];
     }
 

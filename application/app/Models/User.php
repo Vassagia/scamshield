@@ -33,7 +33,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Rôles détenus par l'utilisateur ; cumul autorisé (DEC-043).
+     * Rôles détenus par l'utilisateur ; cumul autorisé.
      */
     public function roles(): BelongsToMany
     {

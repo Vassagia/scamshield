@@ -13,8 +13,8 @@ use LogicException;
 use Tests\TestCase;
 
 /**
- * Règles de la table decisions_moderation, vérifiées dans MySQL (DEC-056, DEC-057).
- * La règle « pas d'auto-examen » (DEC-058) sera testée avec le service de modération.
+ * Règles de la table decisions_moderation, vérifiées dans MySQL.
+ * La règle « pas d'auto-examen » sera testée avec le service de modération.
  */
 class DecisionModerationTableTest extends TestCase
 {

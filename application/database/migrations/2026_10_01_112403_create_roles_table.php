@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Table des rôles (DEC-043).
+ * Table des rôles.
  * Rôles prévus : MODERATEUR et ADMINISTRATEUR, insérés par un seeder.
  */
 return new class extends Migration

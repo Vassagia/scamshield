@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
- * Décision de modération : historique métier du POC (DEC-056 à DEC-058).
+ * Décision de modération : historique métier du POC.
  *
  * Une décision est définitive : elle ne peut être ni modifiée ni supprimée
  * par l'application. Une erreur se corrige par une nouvelle décision.

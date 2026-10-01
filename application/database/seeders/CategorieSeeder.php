@@ -6,7 +6,7 @@ use App\Models\Categorie;
 use Illuminate\Database\Seeder;
 
 /**
- * Insère la liste initiale des 11 catégories (DEC-050).
+ * Insère la liste initiale des 11 catégories.
  * Idempotent : relancé plusieurs fois, il met à jour sans créer de doublon.
  */
 class CategorieSeeder extends Seeder
