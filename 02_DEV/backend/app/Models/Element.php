@@ -4,11 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Élément signalé : téléphone, e-mail, domaine ou URL, sous forme normalisée
- * (DEC-045 à DEC-047). La relation vers les signalements sera ajoutée
- * avec la table des signalements.
+ * (DEC-045 à DEC-047).
  */
 #[Fillable(['type', 'valeur_normalisee'])]
 class Element extends Model
@@ -26,4 +26,10 @@ class Element extends Model
 
     /** Longueur maximale de la valeur normalisée (DEC-047). */
     public const LONGUEUR_MAX = 500;
+
+    /** Signalements portant sur cet élément. */
+    public function signalements(): HasMany
+    {
+        return $this->hasMany(Signalement::class);
+    }
 }
