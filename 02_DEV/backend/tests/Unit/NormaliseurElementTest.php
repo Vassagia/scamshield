@@ -32,6 +32,7 @@ class NormaliseurElementTest extends TestCase
             'préfixe 0041' => ['0041 79 123 45 67', '+41791234567'],
             'déjà international' => ['+41 79 123 45 67', '+41791234567'],
             'international étranger' => ['+33 6 12 34 56 78', '+33612345678'],
+            'étranger saisi avec 00 (DEC-048)' => ['0033 6 12 34 56 78', '+33612345678'],
         ];
     }
 
@@ -102,6 +103,22 @@ class NormaliseurElementTest extends TestCase
         $b = $this->normaliseur->normaliser(Element::URL, 'https://site.ch/login');
 
         $this->assertNotSame($a, $b);
+    }
+
+    public static function urlsRefusees(): array
+    {
+        return [
+            'sans protocole' => ['site.ch/login'],
+            'protocole non web' => ['ftp://site.ch/fichier'],
+        ];
+    }
+
+    #[DataProvider('urlsRefusees')]
+    public function test_une_url_sans_protocole_web_est_refusee(string $saisie): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->normaliseur->normaliser(Element::URL, $saisie);
     }
 
     public function test_un_type_inconnu_est_refuse(): void

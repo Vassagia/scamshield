@@ -26,18 +26,18 @@ class NormaliseurElement
     }
 
     /**
-     * Format international : séparateurs retirés, 0041 → +41,
-     * numéro suisse commençant par 0 → +41.
+     * Format international : séparateurs retirés ; tout « 00 » initial
+     * devient « + » (DEC-048) ; numéro suisse commençant par 0 → +41.
      */
     private function telephone(string $valeur): string
     {
         $numero = preg_replace('/[\s.\-()]/u', '', $valeur);
 
-        if (str_starts_with($numero, '0041')) {
-            return '+41'.substr($numero, 4);
+        if (str_starts_with($numero, '00')) {
+            return '+'.substr($numero, 2);
         }
 
-        if (str_starts_with($numero, '0') && ! str_starts_with($numero, '00')) {
+        if (str_starts_with($numero, '0')) {
             return '+41'.substr($numero, 1);
         }
 
@@ -69,15 +69,17 @@ class NormaliseurElement
     /**
      * Protocole et hôte en minuscules, sans ancre ni « / » final ;
      * chemin et paramètres conservés tels quels.
+     * Une URL sans protocole http ou https est refusée (DEC-049).
      */
     private function url(string $valeur): string
     {
         $url = trim($valeur);
         $parties = parse_url($url);
 
-        // Sans protocole ni hôte reconnus, seule l'ancre est retirée.
-        if ($parties === false || ! isset($parties['scheme'], $parties['host'])) {
-            return rtrim(explode('#', $url, 2)[0], '/');
+        if ($parties === false
+            || ! isset($parties['scheme'], $parties['host'])
+            || ! in_array(strtolower($parties['scheme']), ['http', 'https'], true)) {
+            throw new InvalidArgumentException("L'URL doit commencer par http:// ou https://");
         }
 
         $resultat = strtolower($parties['scheme']).'://';
