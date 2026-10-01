@@ -1,73 +1,60 @@
-# Périmètre du POC — ScamShield.ch
+# Périmètre du POC
 
-Arbitrages validés le 10.09.2026, deuxième mise à jour documentaire.
+Un prototype n'a de valeur que s'il est maîtrisé. J'ai donc choisi un noyau limité, que je peux réaliser, tester et démontrer entièrement, plutôt qu'une longue liste de fonctions à moitié faites.
 
-## Inclus dans le noyau
+## Ce que le POC fait
 
-1. F01 — Rechercher un élément : téléphone, adresse e-mail, domaine ou URL.
-2. F02 — Consulter directement sa synthèse publique agrégée.
-3. F03 — Créer un compte et s’authentifier.
-4. F04 — Soumettre un formulaire structuré sans fichier joint.
-5. F05 — Consulter ses propres signalements.
-6. F06 — Modérer un signalement d’un autre déclarant et conserver la décision justifiée.
+| N° | Fonctionnalité |
+|---|---|
+| F01 | Rechercher un élément : téléphone, e-mail, domaine ou URL |
+| F02 | Consulter sa synthèse publique |
+| F03 | Créer un compte et se connecter |
+| F04 | Déposer un signalement au moyen d'un formulaire structuré, sans fichier joint |
+| F05 | Consulter ses propres signalements |
+| F06 | Modérer le signalement d'un autre utilisateur et conserver la décision justifiée |
 
-La synthèse factuelle peut contenir le nombre de signalements validés, les catégories principales, la date du dernier signalement validé et un message de prudence ; la réponse API comprend l’élément normalisé. Aucun signalement individuel, description, identité ou justification de modération n’est public.
+La synthèse contient l'élément normalisé, le nombre de signalements validés, les catégories principales, la date du dernier signalement validé et un message de prudence. Rien d'autre n'est public.
 
-Le POC doit implémenter uniquement EN_ATTENTE, VALIDE et REJETE. La traçabilité repose sur Décision de modération ; les six entités du noyau sont Utilisateur, Rôle, Élément, Signalement, Catégorie et Décision de modération.
+Un signalement passe par trois statuts seulement : **en attente**, **validé** ou **rejeté**. Seuls les signalements validés comptent dans la synthèse.
 
-Le client ScamShield.ch consomme l’API REST du backend prévu. Le rôle minimal de modérateur est nécessaire ; sa préparation peut se faire sans interface administrative complète.
+Les données reposent sur six entités : utilisateur, rôle, élément, catégorie, signalement et décision de modération.
 
-Le POC fonctionne avec cette synthèse factuelle, sans indice numérique ni niveau de risque. Il reste utile et démontrable sans score.
+## Ce que j'ajouterai si le temps le permet
 
-## Hors périmètre du POC
+**F07 – Consulter l'historique de modération** d'un signalement dans une interface dédiée. Les décisions sont de toute façon conservées dès le départ ; ce qui est optionnel, c'est l'écran qui les présente.
 
-- Signalements individuels et données privées exposés au public.
-- Téléversement de justificatifs, captures ou autres fichiers.
-- Ouverture de l’API aux applications tierces.
-- Intelligence artificielle, analyse automatique complète des messages, OCR.
-- Application mobile, extension navigateur, intégrations WhatsApp ou SMS.
-- Géolocalisation, connexion directe aux banques ou autorités.
-- Identification réelle de l’auteur d’une fraude ou certification juridique.
+## Ce que je laisse pour plus tard
 
-Le canal SMS du formulaire décrit un contact reçu : il ne constitue pas une intégration SMS.
+- **F08 – Contester une décision**, avec son propre parcours.
+- Un indice ou niveau de risque, seulement avec une formule réfléchie.
+- Des statuts supplémentaires (« en cours d'examen », « à compléter », « retiré »).
+- Un journal technique de tous les événements du système.
+- Une interface d'administration complète et l'ouverture de l'API à d'autres applications.
 
-## Évolutions possibles, hors noyau
+## Ce qui est exclu
 
-- Indice numérique et niveau de risque, uniquement après validation d’une formule.
-- Contestation et ses parcours.
-- Interface générale de consultation d’historique ; la conservation des décisions reste obligatoire dès le POC.
-- Journal d’audit technique général.
-- Statuts EN_EXAMEN, A_COMPLETER et RETIRE.
-- Interface administrative complète et ouverture contrôlée aux tiers.
+- Rendre publics les signalements individuels ou des données privées.
+- Joindre des fichiers ou des captures d'écran.
+- Analyser automatiquement des messages, faire de l'OCR ou utiliser de l'intelligence artificielle.
+- Application mobile, extension de navigateur, intégration WhatsApp ou SMS.
+- Géolocalisation, connexion aux banques ou aux autorités.
+- Identifier l'auteur d'une fraude ou certifier juridiquement quoi que ce soit.
 
-Ces éléments ne sont pas des options à implémenter implicitement dans cette version.
+Le canal « SMS » du formulaire indique simplement comment la personne a été contactée. Ce n'est pas une intégration avec les SMS.
 
-## Questions ouvertes
+## Les limites que j'assume
 
-À DÉCIDER pour le POC : longueurs et formats techniques du formulaire, listes définitives, normalisation, détection technique du même incident, authentification, préparation des rôles, agrégation des catégories, sens opérationnel du périmètre suisse, langues et calendrier détaillé. CS01–CS05 sont validés comme critères de succès documentaires ; leurs résultats restent à recueillir.
-À DÉCIDER pour les évolutions seulement : formule, seuils et catégories de risque ; modalités des parcours futurs.
+**Côté fonctionnel.** ScamShield.ch ne prouve aucune fraude, et une recherche sans résultat ne garantit pas qu'un élément est sûr. La synthèse ne vaut que ce que valent les signalements validés ; pour la démonstration, les données seront fictives et en nombre limité.
 
-## Limitations explicites
+**Côté technique.** C'est un prototype scolaire : pas de garantie de charge ni de disponibilité, pas de prétention à un niveau de sécurité bancaire. La sécurité est pensée et testée dans ce cadre-là. Je ne déclarerai compatibles que les environnements que j'aurai réellement testés.
 
-### Limites fonctionnelles
+**Côté accès.** La recherche est publique. Le dépôt demande un compte. Chacun ne voit que ses propres signalements. La modération et l'administration sont réservées à leurs rôles respectifs.
 
-ScamShield.ch ne prouve juridiquement aucune fraude. L’absence de signalement n’assure pas l’absence de risque. La qualité de la synthèse dépend des données disponibles et validées ; le futur jeu de démonstration sera limité et fictif.
-Pas de fichier justificatif dans le noyau, conformément à DEC-020 ; ce point n’est pas rouvert. Contestation complète non obligatoire. Périmètre linguistique et géographique opérationnel À DÉCIDER.
-Aucune détection automatique par IA, connexion automatique aux banques, à la police ou aux messageries.
+## Ce qui reste ouvert
 
-### Limites techniques prévues
-
-Aucune capacité de charge ni haute disponibilité garantie pour le POC. L’hébergement de démonstration reste à choisir. La sécurité doit être conçue et testée dans un périmètre scolaire explicite, sans prétendre à une certification ou à un niveau bancaire.
-Compatibilité limitée aux environnements qui seront effectivement testés ; aucun environnement n’est encore déclaré testé.
-Pas d’application mobile native, extension de navigateur, intégration Outlook ou autre messagerie, API B2B ouverte, ni déploiement national en production.
-
-### Restrictions d’accès
-
-Recherche publique agrégée ; dépôt authentifié ; suivi personnel limité au propriétaire ; modération et administration réservées selon rôles distincts ; données sensibles protégées.
-L’historique nécessaire peut être consulté par le modérateur habilité dans un contexte privé. L’interface générale F07 est avancée souhaitable ; sa conservation sous-jacente reste obligatoire.
-
-## Recommandation d’implémentation
-
-**Obligatoire :** F01–F06, trois statuts, formulaire structuré, permissions minimales, décision conservée et synthèse agrégée sans score.
-**Souhaitable :** interface avancée F07 lorsque les parcours obligatoires sont démontrables.
-**Futur :** F08, statuts complémentaires, journal général, administration complète et autres extensions exclues. Aucun ajout implicite.
+- le mécanisme d'authentification et les données demandées à l'inscription ;
+- la préparation des comptes de démonstration ;
+- la longueur maximale de la description ;
+- la façon de calculer les « catégories principales » de la synthèse ;
+- la conservation et la suppression des données ;
+- l'hébergement de la démonstration.

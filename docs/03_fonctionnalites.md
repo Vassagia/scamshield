@@ -1,295 +1,171 @@
-# Fonctionnalités — ScamShield.ch
+# Fonctionnalités
 
-Deuxième mise à jour du 10.09.2026. F01 à F06 constituent le noyau ; F03 regroupe création de compte et connexion. F07 est une fonction avancée souhaitable ; F08 reste conçue pour une évolution potentiellement future. Aucune des deux n’est obligatoire dans le noyau.
-La numérotation historique reste traçable : ancienne F01 → F01/F02 ; ancienne F02 → F04 ; ancienne F03 → F05 ; ancienne F04 → F06.
+Pour chaque fonctionnalité, je décris à quoi elle sert, qui l'utilise, comment elle se déroule et ce qu'on obtient. Les exemples sont inventés pour illustrer ; les références renvoient aux [cas d'utilisation](conception/cas_utilisation.md), aux [règles métier](04_regles_metier.md), aux [routes de l'API](conception/api.md) et à la [traçabilité](conception/tracabilite.md).
 
-## Formulaire structuré commun à F04 et F06
+Les fonctionnalités sont regroupées en quatre catégories :
 
-| Information métier | Obligation / valeurs validées |
-|---|---|
-| Type de l’élément | Obligatoire : numéro de téléphone, adresse e-mail, nom de domaine ou URL |
-| Valeur de l’élément | Obligatoire |
-| Date du contact | Obligatoire |
-| Canal | Obligatoire : appel, SMS, e-mail ou site web |
-| Catégorie de l’arnaque suspectée | Obligatoire ; liste définitive À DÉCIDER |
-| Identité prétendue de l’interlocuteur | Facultative ; identité déclarée, non vérifiée |
-| Nature de la demande suspecte | Obligatoire : argent, identifiants, code de sécurité, données personnelles, clic sur un lien, installation d’un logiciel ou autre |
-| Description factuelle | Obligatoire |
+| Catégorie | Fonctionnalités | Priorité |
+|---|---|---|
+| Consultation publique | F01 Rechercher, F02 Consulter la synthèse | Obligatoire |
+| Comptes | F03 Créer un compte et se connecter | Obligatoire |
+| Signalements | F04 Déposer, F05 Suivre ses signalements | Obligatoire |
+| Modération | F06 Modérer | Obligatoire |
+| | F07 Consulter l'historique de modération | Souhaitable |
+| | F08 Contester une décision | Évolution future |
 
-Aucun champ de téléversement : ni fichier justificatif ni capture dans le POC.
-Les informations métier ci-dessus sont validées. Longueurs, formats techniques, libellés/listes définitifs et choix simple ou multiple pour la nature de la demande restent À DÉCIDER ; les valeurs validées ci-dessus constituent la base commune.
+---
 
 ## F01 — Rechercher un élément
 
-### Compléments de description F01
+**À quoi ça sert.** Savoir en une seule recherche ce qu'on sait d'un numéro, d'une adresse e-mail, d'un domaine ou d'une URL.
 
-- **Nom :** F01, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Consultation publique.
-- **Valeur ajoutée :** Réduire le nombre d’étapes pour obtenir une information structurée.
-- **Acteurs secondaires :** Aucun autre acteur humain nécessaire.
-- **Droits d’accès :** Accès public.
-- **Étapes d’utilisation :**
+**Qui.** Tout le monde, sans compte.
 
-1. Ouvrir l’accueil.
-2. Choisir téléphone, e-mail, domaine ou URL.
-3. Saisir la valeur et demander la recherche.
-4. Corriger un format refusé si nécessaire.
-5. Lire directement la synthèse F02.
+**Déroulement.**
+1. Sur la page d'accueil, je choisis le type d'élément.
+2. Je saisis la valeur et je lance la recherche.
+3. Si le format n'est pas valable (par exemple une URL sans `http://`), un message me l'indique et je corrige.
+4. La synthèse s'affiche directement (F02).
 
-- **Exemple d’utilisation fictif :** Une personne reçoit un appel inattendu et recherche l’élément affiché avant de rappeler.
-- **Limites propres à la fonction :** La recherche ne détermine ni l’identité réelle de l’appelant ni la réalité juridique d’une fraude.
-- **Références :** [UC01, UC02](../01_CONCEPTION/use_cases.md), [RM03, RM07, RM14–RM16, RM21](06_Regles_Metier.md), [A01](../01_CONCEPTION/api.md), [CA01–CA03 / TA01–TA03](../01_CONCEPTION/tracabilite_acceptation.md).
+L'élément est normalisé avant la recherche : `079 123 45 67`, `0041 79 123 45 67` et `+41791234567` donnent le même résultat.
 
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
+**Exemple.** Je reçois un appel inattendu d'un numéro que je ne connais pas. Avant de rappeler, je le recherche.
 
-- **Acteur principal :** visiteur et acteurs connectés via l’accès public.
-- **Objectif :** rechercher un élément et obtenir directement sa synthèse F02, en une seule requête publique.
-- **Préconditions :** service accessible.
-- **Données nécessaires :** type et valeur.
-- **Résultat attendu :** synthèse agrégée de l’élément normalisé.
-- **Erreurs / cas particuliers :** format invalide, indisponibilité, aucun signalement validé ; normalisation À DÉCIDER.
-- **Priorité :** obligatoire.
+**Limites.** La recherche ne dit pas qui appelle ni si une fraude est établie.
 
-## F02 — Consulter la réputation d’un élément (synthèse publique)
+**Références.** UC01, UC02 · RM03, RM07, RM14–RM16, RM21, RM25 · A01 · TA01–TA03.
 
-### Compléments de description F02
+---
 
-- **Nom :** F02, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Consultation publique.
-- **Valeur ajoutée :** Rendre les informations disponibles compréhensibles sans exposer les déclarants.
-- **Acteurs secondaires :** Aucun autre acteur humain nécessaire.
-- **Droits d’accès :** Public, agrégats seulement.
-- **Étapes d’utilisation :**
+## F02 — Consulter la synthèse
 
-1. Lire le nombre de signalements validés.
-2. Lire les catégories principales et la date disponible.
-3. Lire le message de prudence.
-4. Si aucune donnée n’existe, ne pas conclure que l’élément est sûr.
+**À quoi ça sert.** Rendre l'information compréhensible sans exposer les personnes qui ont signalé.
 
-- **Exemple d’utilisation fictif :** La réponse contient zéro signalement validé : la personne voit explicitement que cela ne garantit pas l’absence de risque.
-- **Limites propres à la fonction :** Qualité dépendante des données validées ; aucune notation obligatoire ni contenu individuel public.
-- **Références :** [UC02](../01_CONCEPTION/use_cases.md), [RM07, RM14–RM16, RM21](06_Regles_Metier.md), [A01](../01_CONCEPTION/api.md), [CA02, CA03 / TA02, TA03](../01_CONCEPTION/tracabilite_acceptation.md).
+**Qui.** Tout le monde, sans compte.
 
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
+**Ce qu'on obtient.**
+- l'élément sous sa forme normalisée ;
+- le nombre de signalements validés ;
+- les catégories d'arnaque principales ;
+- la date du dernier signalement validé ;
+- un message de prudence.
 
-- **Acteur principal :** visiteur et acteurs connectés via l’accès public.
-- **Objectif :** consulter une restitution factuelle, sans notation obligatoire.
-- **Préconditions :** recherche F01 ; aucune deuxième recherche par identifiant nécessaire.
-- **Données nécessaires :** uniquement agrégats de signalements VALIDE.
-- **Résultat attendu :** nombre de signalements validés, catégories principales, date du dernier signalement validé et message de prudence selon les données disponibles. Aucun signalement individuel, description, identité ni justification public.
-- **Erreurs / cas particuliers :** absence de données → zéro signalement validé, catégories vides, date absente et réserve explicite ; cela ne signifie pas absence de risque.
-- **Priorité :** obligatoire ; fonctionne sans indice numérique ni niveau de risque.
+Seuls les signalements validés sont comptés. Aucune description, aucune identité, aucune justification de modération n'apparaît.
 
-## F03 — Créer un compte et s’authentifier
+**Quand il n'y a rien.** La synthèse affiche zéro signalement, pas de catégorie ni de date, et rappelle que **l'absence de signalement ne signifie pas l'absence de risque**.
 
-### Compléments de description F03
+**Exemple.** Le numéro recherché a trois signalements validés, surtout pour « faux support technique », le dernier datant de la semaine passée. Je raccroche si on me rappelle.
 
-- **Nom :** F03, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Comptes et authentification.
-- **Valeur ajoutée :** Rattacher les contributions à un compte et permettre un suivi privé.
-- **Acteurs secondaires :** Aucun acteur secondaire nécessaire au parcours standard.
-- **Droits d’accès :** Inscription/connexion publiques ; contribution réservée après connexion.
-- **Étapes d’utilisation :**
+**Références.** UC02 · RM07, RM14–RM16, RM18, RM21 · A01 · TA02, TA03.
 
-1. Ouvrir inscription ou connexion.
-2. Fournir les informations requises par le futur contrat.
-3. Corriger les erreurs éventuelles.
-4. Créer le compte si nécessaire.
-5. Se connecter et accéder à ses fonctions autorisées.
+---
 
-- **Exemple d’utilisation fictif :** Une personne souhaite signaler un faux support et crée un compte avant de remplir la déclaration.
-- **Limites propres à la fonction :** Mécanisme technique, récupération et confirmation du compte non arrêtés ; pas de garantie d’identité réelle.
-- **Références :** [UC03, UC04](../01_CONCEPTION/use_cases.md), [RM04, RM11, RM23](06_Regles_Metier.md), [A02, A03](../01_CONCEPTION/api.md), [CA04, CA05 / TA04, TA05](../01_CONCEPTION/tracabilite_acceptation.md).
+## F03 — Créer un compte et se connecter
 
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
+**À quoi ça sert.** Rattacher chaque signalement à un compte, et permettre à chacun de suivre les siens.
 
-- **Acteur principal :** visiteur ou personne possédant un compte.
-- **Objectif :** devenir utilisateur authentifié pour contribuer et suivre ses déclarations.
-- **Préconditions :** compte existant pour la connexion.
-- **Données nécessaires :** informations d’inscription et d’authentification, détails À DÉCIDER.
-- **Résultat attendu :** compte créé, puis connexion permettant les actions autorisées.
-- **Erreurs / cas particuliers :** données invalides, compte existant, échec de connexion ; validation de compte, récupération et fin de session À DÉCIDER.
-- **Priorité :** obligatoire ; aucun mécanisme technique d’authentification choisi ici.
+**Qui.** Toute personne qui veut signaler.
 
-## F04 — Soumettre un signalement
+**Déroulement.**
+1. Je crée un compte avec les informations demandées, ou je me connecte si j'en ai déjà un.
+2. En cas d'erreur (champ manquant, compte déjà existant, identifiants incorrects), un message m'indique quoi corriger.
+3. Une fois connectée, j'accède au dépôt et à mon suivi.
 
-### Compléments de description F04
+**Exemple.** Je veux signaler un faux support technique : je crée d'abord un compte.
 
-- **Nom :** F04, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Gestion des signalements.
-- **Valeur ajoutée :** Transformer un récit en informations métier évaluables.
-- **Acteurs secondaires :** Modérateur, lors du traitement ultérieur.
-- **Droits d’accès :** Utilisateur authentifié ; déclarant lié à la connexion.
-- **Étapes d’utilisation :**
+**Limites.** Le compte ne garantit pas l'identité réelle de la personne. Les données exactes demandées à l'inscription restent à fixer.
 
-1. Ouvrir le formulaire après connexion.
-2. Choisir type et valeur de l’élément puis catégorie.
-3. Saisir date de contact, canal et nature de la demande.
-4. Indiquer facultativement l’identité prétendue.
-5. Décrire factuellement le contact.
-6. Corriger les erreurs puis confirmer.
-7. Lire la confirmation EN_ATTENTE.
+**Références.** UC03, UC04 · RM04, RM11, RM23 · A02, A03 · TA04, TA05.
 
-- **Exemple d’utilisation fictif :** Une personne décrit qu’un interlocuteur prétendant représenter un support lui a demandé un code de sécurité.
-- **Limites propres à la fonction :** Déclaration non vérifiée au dépôt ; pas de pièce jointe ; ne contribue pas avant validation.
-- **Références :** [UC05](../01_CONCEPTION/use_cases.md), [RM01, RM02, RM04, RM05, RM13, RM19](06_Regles_Metier.md), [A04](../01_CONCEPTION/api.md), [CA06–CA08 / TA06–TA08](../01_CONCEPTION/tracabilite_acceptation.md).
+---
 
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
+## F04 — Déposer un signalement
 
-- **Acteur principal :** utilisateur authentifié.
-- **Objectif :** déposer une déclaration structurée sur un contact suspect.
-- **Préconditions :** compte connecté.
-- **Données nécessaires :** tous les champs obligatoires du formulaire commun ; identité prétendue facultative. Aucun fichier.
-- **Résultat attendu :** déclaration distincte de l’élément, liée au déclarant, au statut EN_ATTENTE ; aucune contribution publique avant validation.
-- **Erreurs / cas particuliers :** données manquantes/invalides ou connexion absente → refuser le dépôt. Un doublon du même incident concernant le même élément par le même utilisateur doit être rejeté en modération ; détection technique À DÉCIDER. Plusieurs incidents ou déclarants pour un élément ne sont pas interdits.
-- **Priorité :** obligatoire.
+**À quoi ça sert.** Transformer un récit en informations structurées, que le modérateur peut évaluer.
 
-## F05 — Consulter ses signalements
+**Qui.** Un utilisateur connecté.
 
-### Compléments de description F05
+**Déroulement.**
+1. J'ouvre le formulaire.
+2. Je choisis le type d'élément, je saisis sa valeur et je choisis la catégorie d'arnaque.
+3. J'indique la date du contact, le canal (appel, SMS, e-mail, site web) et ce que l'interlocuteur demandait.
+4. Si l'interlocuteur s'est présenté (« je suis de la police », « service client Swisscom »), je peux le noter.
+5. Je décris les faits.
+6. Je corrige les erreurs signalées, puis je confirme.
+7. Mon signalement est enregistré **en attente**. Il ne compte pas encore dans la synthèse.
 
-- **Nom :** F05, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Gestion des signalements.
-- **Valeur ajoutée :** Donner de la visibilité sur le traitement sans publier la déclaration.
-- **Acteurs secondaires :** Aucun autre acteur nécessaire.
-- **Droits d’accès :** Utilisateur authentifié, propriétaire uniquement.
-- **Étapes d’utilisation :**
+Le [formulaire complet](04_regles_metier.md#le-formulaire-de-signalement) est décrit avec les règles métier. Il n'y a aucun fichier à joindre.
 
-1. Se connecter.
-2. Ouvrir Mes signalements.
-3. Consulter la liste ou l’état vide.
-4. Ouvrir une déclaration personnelle.
-5. Lire les faits déposés et le statut.
+**Doublons.** Si j'ai déjà signalé cet élément pour un contact à la même date, mon dépôt est refusé. Je peux en revanche signaler le même élément pour un autre jour, et d'autres personnes peuvent le signaler aussi.
 
-- **Exemple d’utilisation fictif :** Après son dépôt, une personne revient voir si sa déclaration est encore EN_ATTENTE ou a été traitée.
-- **Limites propres à la fonction :** Accès aux justifications privées à préciser ; aucun accès au suivi d’autrui.
-- **Références :** [UC06](../01_CONCEPTION/use_cases.md), [RM12, RM21](06_Regles_Metier.md), [A05, A06](../01_CONCEPTION/api.md), [CA09–CA11 / TA09–TA11](../01_CONCEPTION/tracabilite_acceptation.md).
+**Exemple.** Un interlocuteur se présentant comme le support de ma banque m'a demandé le code reçu par SMS. Je choisis « fausse autorité », « code de sécurité », et je décris l'appel.
 
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
+**Limites.** Rien n'est vérifié au moment du dépôt ; c'est le rôle de la modération.
 
-- **Acteur principal :** utilisateur authentifié.
-- **Objectif :** consulter son suivi personnel privé.
-- **Préconditions :** connexion ; aucun dépôt préalable requis.
-- **Données nécessaires :** signalements appartenant au compte, formulaire et statut.
-- **Résultat attendu :** liste et détail personnels, statuts EN_ATTENTE, VALIDE ou REJETE.
-- **Erreurs / cas particuliers :** liste vide explicitée ; accès au détail personnel d’un autre déclarant refusé. Accès privé aux justifications À DÉCIDER ; aucune publicité.
-- **Priorité :** obligatoire.
+**Références.** UC05 · RM01, RM02, RM04, RM05, RM13, RM19, RM25 · A04 · TA06–TA08, TA21.
+
+---
+
+## F05 — Suivre ses signalements
+
+**À quoi ça sert.** Savoir ce que devient ma déclaration, sans qu'elle soit publiée.
+
+**Qui.** Un utilisateur connecté, pour ses propres signalements uniquement.
+
+**Déroulement.**
+1. J'ouvre « Mes signalements ».
+2. Je vois la liste, ou un message si je n'en ai encore aucun.
+3. J'ouvre un signalement pour relire ce que j'ai déclaré et voir son statut : en attente, validé ou rejeté.
+
+Je ne peux pas accéder aux signalements des autres.
+
+**Références.** UC06 · RM12, RM21 · A05, A06 · TA09–TA11.
+
+---
 
 ## F06 — Modérer un signalement
 
-### Compléments de description F06
+**À quoi ça sert.** Appliquer des critères communs et garder une trace de chaque décision, pour qu'elle reste explicable.
 
-- **Nom :** F06, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Modération et traçabilité.
-- **Valeur ajoutée :** Appliquer une base commune et rendre les décisions explicables.
-- **Acteurs secondaires :** Déclarant concerné, sans participation directe obligatoire.
-- **Droits d’accès :** Modérateur habilité, distinct du déclarant.
-- **Étapes d’utilisation :**
+**Qui.** Un modérateur, sur les signalements des autres uniquement.
 
-1. Ouvrir la file autorisée.
-2. Sélectionner une déclaration autre que la sienne.
-3. Examiner formulaire et historique nécessaire.
-4. Appliquer les critères minimaux actés et les trois critères complémentaires de vigilance de DEC-028.
-5. Choisir VALIDE ou REJETE.
-6. Saisir une justification.
-7. Enregistrer et vérifier la trace du changement.
+**Déroulement.**
+1. J'ouvre la file des signalements en attente. Les miens n'y figurent pas.
+2. J'en choisis un et j'examine le formulaire et, s'il y en a, les décisions précédentes.
+3. J'applique les [critères de modération](04_regles_metier.md#critères-de-modération).
+4. Je choisis **valider** ou **rejeter** et j'écris une justification. Elle est obligatoire.
+5. La décision est enregistrée avec l'ancien et le nouveau statut, mon nom, la date et l'heure. Elle ne peut plus être modifiée.
 
-- **Exemple d’utilisation fictif :** Le modérateur constate que deux déclarations du même utilisateur décrivent le même incident concernant le même élément et rejette le doublon en le motivant.
-- **Limites propres à la fonction :** La validation ne certifie pas une fraude ; critères complémentaires de vigilance validés selon DEC-028 ; modalités de révision À DÉCIDER.
-- **Références :** [UC07](../01_CONCEPTION/use_cases.md), [RM06–RM11, RM13, RM15, RM22](06_Regles_Metier.md), [A07, A08, A09](../01_CONCEPTION/api.md), [CA12–CA16, CA20–CA23 / TA12–TA16, TA20–TA23](../01_CONCEPTION/tracabilite_acceptation.md).
+Si le signalement est validé, il compte désormais dans la synthèse.
 
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
+**Refus.** L'action est refusée si j'essaie de traiter mon propre signalement, si la justification manque ou si je n'ai pas le rôle de modérateur. Avoir seulement le rôle d'administrateur ne suffit pas.
 
-- **Acteur principal :** modérateur authentifié.
-- **Objectif :** appliquer les critères communs et conserver une décision motivée.
-- **Préconditions :** permission de modération, signalement à traiter et déclarant différent du modérateur.
-- **Données nécessaires :** formulaire structuré, critères ci-dessous, ancien et nouveau statuts, justification, modérateur, identifiant et date/heure de décision.
-- **Résultat attendu :** VALIDE ou REJETE, décision enregistrée dans l’historique. Seuls les VALIDE contribuent à la synthèse.
-- **Erreurs / cas particuliers :** auto-examen, justification absente, droit insuffisant → refus ; conflit de traitement ou révision → modalités À DÉCIDER.
-- **Priorité :** obligatoire, conservation de l’historique comprise.
+**Exemple.** Un signalement décrit un appel mais l'élément signalé est une adresse e-mail, sans rapport avec le récit. Je le rejette en expliquant l'incohérence.
 
-### Critères communs de modération
+**Limites.** Valider ne prouve pas la fraude.
 
-Pour valider, le modérateur vérifie :
-1. la complétude des champs obligatoires ;
-2. la cohérence des informations entre elles ;
-3. la description d’un comportement objectivement suspect ;
-4. la correspondance entre l’élément signalé et le contact décrit ;
-5. l’absence de doublon du même incident concernant le même élément déposé par le même utilisateur ;
-6. l’absence d’indice manifeste d’utilisation abusive.
+**Références.** UC07 · RM06–RM11, RM13, RM15, RM22, RM24 · A07–A09 · TA12–TA16, TA20, TA22.
 
-Un comportement suspect peut notamment comprendre une demande d’argent, d’identifiants ou de codes, de données personnelles, une invitation à cliquer sur un lien, une demande d’installation de logiciel ou une usurpation apparente d’identité ou d’organisation. Le contexte factuel doit être examiné : cocher une nature de demande ne suffit pas à valider automatiquement.
+---
 
-Rejeter un signalement incomplet au point de ne pas être évaluable, incohérent, sans rapport avec une tentative d’arnaque, manifestement abusif ou malveillant, ou doublon du même incident concernant le même élément par le même utilisateur.
+## F07 — Consulter l'historique de modération *(souhaitable)*
 
-La validation confirme seulement le respect des critères de publication de ScamShield.ch ; elle ne certifie pas la fraude. « Publication » désigne la contribution à la synthèse agrégée, jamais la publication de la déclaration individuelle.
+**À quoi ça sert.** Comprendre les décisions déjà prises sur un signalement, par exemple avant d'en corriger une.
 
-## Fonction avancée souhaitable et évolution future
+**Qui.** Le modérateur qui examine le signalement. Jamais le public.
 
-### F07 — Consulter une interface générale d’historique
+**Ce qu'on obtient.** La liste des décisions : ancien et nouveau statut, justification, auteur, date.
 
-### Compléments de description F07
+Les décisions sont conservées dès le départ. Ce qui est optionnel ici, c'est un écran dédié pour les consulter.
 
-- **Nom :** F07, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Modération et traçabilité.
-- **Valeur ajoutée :** Comprendre les décisions antérieures et faciliter une revue cohérente.
-- **Acteurs secondaires :** Administrateur seulement selon habilitations futures à définir.
-- **Droits d’accès :** Modérateur : historique nécessaire ; autres habilitations À DÉCIDER ; jamais public.
-- **Étapes d’utilisation :**
+**Références.** UC09 · RM09, RM21, RM22, RM24 · A12 · TA18.
 
-1. Sélectionner le signalement dans un contexte privé autorisé.
-2. Ouvrir son historique.
-3. Lire ancien/nouveau statut, justification, auteur et date.
-4. Revenir au traitement ; aucune modification d’historique implicite.
+---
 
-- **Exemple d’utilisation fictif :** Avant un réexamen futur, le modérateur consulte la justification précédente.
-- **Limites propres à la fonction :** Interface générale avancée souhaitable ; conservation obligatoire même sans cette interface ; pas d’accès public.
-- **Références :** [UC09](../01_CONCEPTION/use_cases.md), [RM09, RM21, RM22](06_Regles_Metier.md), [A12 (secondaire)](../01_CONCEPTION/api.md), [CA18 / TA18](../01_CONCEPTION/tracabilite_acceptation.md).
+## F08 — Contester une décision *(évolution future)*
 
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
+**L'idée.** Permettre à quelqu'un qui estime qu'un signalement a été mal jugé (par exemple le titulaire légitime d'un numéro) de demander un réexamen. Une personne habilitée instruirait la demande et motiverait sa réponse.
 
-- **Acteur principal :** personne habilitée, droits À DÉCIDER.
-- **Objectif :** consulter une interface générale des décisions.
-- **Préconditions :** habilitation et réalisation future.
-- **Données nécessaires :** historique des décisions, déjà conservé dans le noyau.
-- **Résultat attendu :** consultation privée autorisée.
-- **Erreurs / cas particuliers :** accès refusé, historique vide.
-- **Priorité :** avancée souhaitable, hors noyau obligatoire ; ne conditionne pas la conservation de la trace.
+Je ne la réalise pas dans le POC : il faudrait d'abord définir qui peut contester, comment identifier un signalement qui n'est pas public, et quels effets aurait une contestation acceptée.
 
-### F08 — Contester un signalement
-
-### Compléments de description F08
-
-- **Nom :** F08, selon l’intitulé de la fiche.
-- **Catégorie fonctionnelle :** Contestation.
-- **Valeur ajoutée :** Prévoir une voie de remise en question sans la confondre avec un retrait automatique.
-- **Acteurs secondaires :** Responsable du réexamen À DÉCIDER.
-- **Droits d’accès :** Demandeur et conditions À DÉCIDER.
-- **Étapes d’utilisation :**
-
-1. Identifier la déclaration selon un mécanisme privé futur.
-2. Présenter un motif.
-3. Vérifier la recevabilité.
-4. Faire instruire par une personne habilitée.
-5. Notifier une réponse selon la procédure à valider.
-
-- **Exemple d’utilisation fictif :** Une personne estime qu’un contact légitime a été mal interprété ; ce scénario reste conceptuel.
-- **Limites propres à la fonction :** Aucun droit ni délai inventé ; accès à une déclaration non publique à résoudre ; implémentation complète future.
-- **Références :** [UC10](../01_CONCEPTION/use_cases.md), [RM17, RM21](06_Regles_Metier.md), [A13 (futur)](../01_CONCEPTION/api.md), [CA19 / TA19 — À VALIDER](../01_CONCEPTION/tracabilite_acceptation.md).
-
-Les préconditions, données, objectif, acteur principal, résultat, erreurs et priorité ci-dessous complètent cette fiche. Aucun exemple ne provient d’un entretien réel.
-
-- **Acteur principal :** demandeur habilité, À DÉCIDER.
-- **Objectif :** demander un réexamen.
-- **Préconditions :** recevabilité et procédure futures À DÉCIDER.
-- **Données nécessaires :** signalement et motif ; identité du demandeur et autres informations À DÉCIDER.
-- **Résultat attendu :** instruction et réponse selon une procédure future.
-- **Erreurs / cas particuliers :** signalement absent, demande irrecevable ; aucun retrait automatique décidé.
-- **Priorité :** évolution prévue, hors implémentation obligatoire.
-
-EN_EXAMEN, A_COMPLETER, RETIRE et le journal d’audit technique général sont également hors noyau.
-L’indice numérique et le niveau de risque exigeraient une formule validée ; ils ne sont pas requis.
-
-La préparation minimale du rôle de modérateur est nécessaire. Une interface administrative complète n’est pas obligatoire ; méthode de préparation des comptes de démonstration et rôles À DÉCIDER.
-
-Précisions de validation C1 : voir [les règles](06_Regles_Metier.md) pour DEC-028 et les évolutions non actées. Dans les références CA/TA de F06, TA21 reste conditionnel avant décision du mécanisme de détection ; TA23 est un contrôle de conformité documentaire et technique transversal du noyau, pas un test utilisateur propre à F06.
+**Références.** UC10 · RM21 · A13 · TA19.
