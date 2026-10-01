@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Signalement déposé par un utilisateur sur un élément (DEC-053 à DEC-055).
@@ -58,5 +59,11 @@ class Signalement extends Model
     public function categorie(): BelongsTo
     {
         return $this->belongsTo(Categorie::class);
+    }
+
+    /** Décisions de modération prises sur ce signalement. */
+    public function decisions(): HasMany
+    {
+        return $this->hasMany(DecisionModeration::class);
     }
 }

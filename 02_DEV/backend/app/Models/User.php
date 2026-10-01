@@ -49,6 +49,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Décisions prises par l'utilisateur en tant que modérateur.
+     */
+    public function decisionsModeration(): HasMany
+    {
+        return $this->hasMany(DecisionModeration::class, 'moderateur_id');
+    }
+
+    /**
      * Indique si l'utilisateur détient le rôle dont le code est donné.
      */
     public function hasRole(string $code): bool
