@@ -38,9 +38,9 @@ Je suis l'arborescence standard de Laravel :
 |---|---|
 | `app/Models` | Les modèles Eloquent : `User`, `Role`, `Element`, `Categorie`, `Signalement`, `DecisionModeration` |
 | `app/Services` | La logique qui n'appartient ni à un modèle ni à un contrôleur, comme la normalisation des éléments (`NormaliseurElement`) |
-| `app/Http/Controllers/Api` | Les contrôleurs de l'API, par exemple `AuthController` pour les comptes et la connexion |
+| `app/Http/Controllers/Api` | Les contrôleurs de l'API : `AuthController` (comptes), `ReputationController` (recherche), `SignalementController` (dépôt et suivi), `ModerationController` (modération) |
 | `routes/api.php` | Les routes de l'API, installées avec `php artisan install:api` |
-| `resources/views` | Les pages de l'interface web (à venir) |
+| `resources/views` | Les pages de l'interface web ; la première, `recherche.blade.php`, est la page d'accueil |
 | `lang/fr` | Les messages d'erreur de validation en français |
 | `database/migrations` | La structure des tables, en PHP |
 | `database/seeders` | Les données de référence : rôles et catégories |
