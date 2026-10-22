@@ -12,9 +12,9 @@ Je décris ici les écrans de l'interface web : ce qu'ils affichent, ce qu'on pe
 
 ## Écrans prioritaires
 
-### M01/M02 — Recherche et synthèse
+### M01/M02 — Recherche et synthèse *(réalisée)*
 
-Une seule page, avec deux états.
+Une seule page, avec deux états. Elle est réalisée dans `resources/views/recherche.blade.php` et s'affiche à l'adresse `/` ; elle interroge l'API `A01` en JavaScript, sans recharger la page.
 
 - **Avant la recherche** : choix du type (téléphone, e-mail, domaine, URL), champ de saisie, bouton « Rechercher », et un court rappel de ce que fait le service.
 - **Après la recherche** : l'élément normalisé, le nombre de signalements validés, les catégories principales, la date du dernier signalement validé et le message de prudence.
