@@ -57,6 +57,7 @@ Les tests se lancent depuis `application/` avec `php artisan test`. Ils tournent
 | `tests/Feature/BaseDeTestTest.php` | Les tests utilisent bien MySQL et `scamshield_test` ; les seeders créent 2 rôles et 11 catégories | — |
 | `tests/Feature/SignalementTableTest.php` | Création en attente ; statut non imposable ; même incident refusé ; autre date ou autre utilisateur acceptés ; suppressions liées bloquées ; canal inconnu refusé | TA08, TA21 (au niveau de la base), RM05, RM13, RM27 |
 | `tests/Feature/DepotSignalementTest.php` | Dépôt complet en attente avec élément normalisé ; refus sans compte ; chaque champ obligatoire ; identité prétendue facultative ; valeurs hors liste, date future, URL et description trop longue refusées ; statut imposé ignoré ; même incident refusé avec message ; autre date ou autre compte acceptés, élément réutilisé ; synthèse publique inchangée | TA06, TA07, TA08, TA21 |
+| `tests/Feature/SuiviSignalementsTest.php` | Liste limitée à mes signalements ; liste vide ; détail complet avec statut ; un modérateur suit ses propres signalements ; signalement d'autrui en 404 sans aucune donnée ; accès refusé sans compte | TA09, TA10, TA11 |
 | `tests/Feature/AuthTest.php` | Création de compte, refus d'un e-mail déjà utilisé et des données invalides (messages en français), mot de passe chiffré, connexion avec jeton et rôles, refus de mauvais identifiants, accès refusé sans jeton, déconnexion | TA04, TA05 |
 | `tests/Feature/DecisionModerationTableTest.php` | Décision datée ; ni modification ni suppression ; correction par nouvelle décision ; justification obligatoire ; suppressions liées bloquées | TA16, TA20 (au niveau de la base), RM09, RM22, RM27 |
 
@@ -71,7 +72,7 @@ Pour m'assurer que ces tests vérifient vraiment quelque chose, j'ai cassé volo
 | F01/F02 Recherche et synthèse | `SyntheseElement` et route A01 | 8 tests | Réalisé |
 | F03 Compte et connexion | Routes A02, A03 et déconnexion (Sanctum) | 8 tests | Réalisé |
 | F04 Dépôt | Route A04 (`SignalementController`), normalisation, refus du même incident | 10 tests | Réalisé |
-| F05 Suivi | À faire | TA09–TA11 à écrire | À faire |
+| F05 Suivi | Routes A05, A06 (`SignalementController`) ; 404 pour le signalement d'autrui | 6 tests | Réalisé |
 | F06 Modération | Trace des décisions réalisée ; service, contrôle de l'auto-examen et routes à faire | TA16, TA20 partiels ; TA12–TA15, TA22 à écrire | En cours |
 | Rôles minimaux | Tables et rôles créés ; attribution aux comptes de démonstration à faire | TA17 à écrire | En cours |
 

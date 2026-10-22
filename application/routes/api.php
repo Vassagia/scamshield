@@ -22,4 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Signalements de l'utilisateur connecté (F04, F05)
     Route::post('/signalements', [SignalementController::class, 'deposer']);          // A04
+    Route::get('/mes-signalements', [SignalementController::class, 'lister']);        // A05
+    Route::get('/mes-signalements/{id}', [SignalementController::class, 'afficher'])  // A06
+        ->whereNumber('id');
 });

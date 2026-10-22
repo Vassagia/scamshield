@@ -85,4 +85,49 @@ class SignalementController extends Controller
             'element' => ['type' => $type, 'valeur' => $valeur],
         ], 201);
     }
+
+    /**
+     * A05 — GET /api/mes-signalements
+     * Uniquement les signalements du compte connecté, du plus récent au plus ancien.
+     */
+    public function lister(Request $request): JsonResponse
+    {
+        $signalements = $request->user()->signalements()
+            ->with(['element', 'categorie'])
+            ->latest('id')
+            ->get()
+            ->map(fn (Signalement $s) => [
+                'id' => $s->id,
+                'element' => ['type' => $s->element->type, 'valeur' => $s->element->valeur_normalisee],
+                'categorie' => $s->categorie->code,
+                'date_contact' => $s->date_contact->toDateString(),
+                'statut' => $s->statut,
+            ]);
+
+        return response()->json(['signalements' => $signalements]);
+    }
+
+    /**
+     * A06 — GET /api/mes-signalements/{id}
+     * Le signalement d'un autre compte renvoie 404, pour ne pas révéler son existence.
+     */
+    public function afficher(Request $request, int $id): JsonResponse
+    {
+        $s = $request->user()->signalements()->with(['element', 'categorie'])->find($id);
+
+        abort_if($s === null, 404, 'Signalement introuvable.');
+
+        return response()->json([
+            'id' => $s->id,
+            'element' => ['type' => $s->element->type, 'valeur' => $s->element->valeur_normalisee],
+            'date_contact' => $s->date_contact->toDateString(),
+            'canal' => $s->canal,
+            'categorie' => ['code' => $s->categorie->code, 'libelle' => $s->categorie->libelle],
+            'identite_pretendue' => $s->identite_pretendue,
+            'nature_demande' => $s->nature_demande,
+            'description' => $s->description,
+            'statut' => $s->statut,
+            'depose_le' => $s->created_at->toIso8601String(),
+        ]);
+    }
 }
