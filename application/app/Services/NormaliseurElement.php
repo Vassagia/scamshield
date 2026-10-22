@@ -3,14 +3,16 @@
 namespace App\Services;
 
 use App\Models\Element;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 /**
- * Normalise la valeur d'un élément selon son type.
+ * Normalise la valeur d'un élément selon son type, puis contrôle son format.
  *
- * Cette classe transforme uniquement : elle ne juge pas si la valeur
- * est valide (format d'e-mail, numéro plausible…). Ce contrôle relève
- * de la validation du formulaire.
+ * - normaliser() transforme la valeur en sa forme unique ;
+ * - erreurDeFormat() vérifie qu'elle ressemble bien à un numéro, un e-mail,
+ *   un domaine ou une URL ;
+ * - normaliserSaisie() enchaîne les deux pour une saisie de l'API.
  */
 class NormaliseurElement
 {
@@ -22,6 +24,65 @@ class NormaliseurElement
             Element::DOMAINE => $this->domaine($valeur),
             Element::URL => $this->url($valeur),
             default => throw new InvalidArgumentException("Type d'élément inconnu : {$type}"),
+        };
+    }
+
+    /**
+     * Normalise puis contrôle une saisie ; en cas de problème, lève une erreur
+     * de validation rattachée au champ indiqué (réponse 422 dans l'API).
+     */
+    public function normaliserSaisie(string $type, string $valeur, string $champ): string
+    {
+        try {
+            $normalisee = $this->normaliser($type, $valeur);
+        } catch (InvalidArgumentException $e) {
+            throw ValidationException::withMessages([$champ => $e->getMessage()]);
+        }
+
+        $erreur = $this->erreurDeFormat($type, $normalisee);
+        if ($erreur !== null) {
+            throw ValidationException::withMessages([$champ => $erreur]);
+        }
+
+        return $normalisee;
+    }
+
+    /**
+     * Contrôle le format d'une valeur déjà normalisée.
+     * Renvoie un message d'erreur, ou null si la valeur est acceptable.
+     */
+    public function erreurDeFormat(string $type, string $valeurNormalisee): ?string
+    {
+        if ($valeurNormalisee === '') {
+            return 'La valeur de l\'élément est obligatoire.';
+        }
+
+        if (mb_strlen($valeurNormalisee) > Element::LONGUEUR_MAX) {
+            return 'La valeur de l\'élément ne peut pas dépasser '.Element::LONGUEUR_MAX.' caractères.';
+        }
+
+        $valide = match ($type) {
+            // Format international : + suivi de 7 à 15 chiffres, sans 0 initial.
+            Element::TELEPHONE => preg_match('/^\+[1-9]\d{6,14}$/', $valeurNormalisee) === 1,
+            Element::EMAIL => filter_var($valeurNormalisee, FILTER_VALIDATE_EMAIL) !== false,
+            // Étiquettes de lettres, chiffres et tirets séparées par des points, avec une extension.
+            Element::DOMAINE => preg_match('/^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))*\.[a-z]{2,63}$/', $valeurNormalisee) === 1
+                && strlen($valeurNormalisee) <= 253,
+            Element::URL => filter_var($valeurNormalisee, FILTER_VALIDATE_URL) !== false,
+            default => false,
+        };
+
+        return $valide ? null : $this->messageDeFormat($type);
+    }
+
+    private function messageDeFormat(string $type): string
+    {
+        return match ($type) {
+            Element::TELEPHONE => 'Le numéro de téléphone n\'est pas valide.',
+            Element::EMAIL => 'L\'adresse e-mail n\'est pas valide.',
+            Element::DOMAINE => 'Le nom de domaine n\'est pas valide.',
+            Element::URL => 'L\'URL n\'est pas valide.',
+            default => 'La valeur n\'est pas valide.',
         };
     }
 
