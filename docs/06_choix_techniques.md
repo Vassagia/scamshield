@@ -83,6 +83,15 @@ Une table `categories` avec onze catégories, insérées par un seeder. Le choix
 - Un signalement qui a reçu une décision ne peut plus être supprimé, ni le modérateur qui l'a prise.
 - **Un modérateur ne peut pas traiter son propre signalement.** MySQL ne peut imposer cette règle qu'avec un déclencheur SQL, ce que je ne veux pas écrire à la main. Elle sera donc contrôlée dans le code de la modération, et prouvée par un test.
 
+## Recherche et synthèse publique
+
+La recherche normalise la saisie, contrôle son format, puis calcule la synthèse à partir des seuls signalements validés (classe `App\Services\SyntheseElement`). Deux points n'étaient pas définis dans le cahier des charges, je les ai fixés ainsi :
+
+- **les catégories principales** sont les trois plus fréquentes, avec leur nombre de signalements. Trois suffisent à donner une tendance sans transformer la synthèse en statistique détaillée ;
+- **la date du dernier signalement validé** est la date du contact la plus récente, pas la date de dépôt ni de validation. C'est l'information utile pour le public : quand cet élément a-t-il été utilisé pour la dernière fois ?
+
+Le contrôle du format reste volontairement simple : un numéro au format international de 7 à 15 chiffres, une adresse e-mail valide, un nom de domaine avec une extension, une URL complète. Il écarte les fautes de frappe évidentes sans prétendre vérifier que l'élément existe.
+
 ## Authentification
 
 J'utilise **Sanctum**, la solution de Laravel présentée dans le cours pour les API. À la connexion, le client reçoit un jeton qu'il présente ensuite dans l'en-tête `Authorization: Bearer` de chaque requête protégée ; à la déconnexion, ce jeton est supprimé. Les routes protégées passent par le middleware `auth:sanctum`.
