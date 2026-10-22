@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ModerationController;
 use App\Http\Controllers\Api\ReputationController;
 use App\Http\Controllers\Api\SignalementController;
 use Illuminate\Support\Facades\Route;
@@ -24,5 +25,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/signalements', [SignalementController::class, 'deposer']);          // A04
     Route::get('/mes-signalements', [SignalementController::class, 'lister']);        // A05
     Route::get('/mes-signalements/{id}', [SignalementController::class, 'afficher'])  // A06
+        ->whereNumber('id');
+
+    // Modération (F06) : rôle de modérateur contrôlé dans le contrôleur
+    Route::get('/moderation/signalements', [ModerationController::class, 'file']);                    // A07
+    Route::get('/moderation/signalements/{id}', [ModerationController::class, 'examiner'])            // A08
+        ->whereNumber('id');
+    Route::post('/moderation/signalements/{id}/decisions', [ModerationController::class, 'decider'])  // A09
         ->whereNumber('id');
 });

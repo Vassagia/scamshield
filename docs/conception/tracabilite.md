@@ -58,6 +58,7 @@ Les tests se lancent depuis `application/` avec `php artisan test`. Ils tournent
 | `tests/Feature/SignalementTableTest.php` | Création en attente ; statut non imposable ; même incident refusé ; autre date ou autre utilisateur acceptés ; suppressions liées bloquées ; canal inconnu refusé | TA08, TA21 (au niveau de la base), RM05, RM13, RM27 |
 | `tests/Feature/DepotSignalementTest.php` | Dépôt complet en attente avec élément normalisé ; refus sans compte ; chaque champ obligatoire ; identité prétendue facultative ; valeurs hors liste, date future, URL et description trop longue refusées ; statut imposé ignoré ; même incident refusé avec message ; autre date ou autre compte acceptés, élément réutilisé ; synthèse publique inchangée | TA06, TA07, TA08, TA21 |
 | `tests/Feature/SuiviSignalementsTest.php` | Liste limitée à mes signalements ; liste vide ; détail complet avec statut ; un modérateur suit ses propres signalements ; signalement d'autrui en 404 sans aucune donnée ; accès refusé sans compte | TA09, TA10, TA11 |
+| `tests/Feature/ModerationTest.php` | File limitée aux signalements en attente des autres ; validation comptée dans la synthèse ; rejet hors synthèse mais visible dans le suivi ; auto-examen refusé (403) ; accès refusé sans rôle de modérateur, même pour un administrateur ; cumul administrateur et modérateur accepté ; justification obligatoire ; correction par nouvelle décision et historique ; 404 ; accès refusé sans compte | TA12–TA17, TA20 |
 | `tests/Feature/AuthTest.php` | Création de compte, refus d'un e-mail déjà utilisé et des données invalides (messages en français), mot de passe chiffré, connexion avec jeton et rôles, refus de mauvais identifiants, accès refusé sans jeton, déconnexion | TA04, TA05 |
 | `tests/Feature/DecisionModerationTableTest.php` | Décision datée ; ni modification ni suppression ; correction par nouvelle décision ; justification obligatoire ; suppressions liées bloquées | TA16, TA20 (au niveau de la base), RM09, RM22, RM27 |
 
@@ -73,7 +74,7 @@ Pour m'assurer que ces tests vérifient vraiment quelque chose, j'ai cassé volo
 | F03 Compte et connexion | Routes A02, A03 et déconnexion (Sanctum) | 8 tests | Réalisé |
 | F04 Dépôt | Route A04 (`SignalementController`), normalisation, refus du même incident | 10 tests | Réalisé |
 | F05 Suivi | Routes A05, A06 (`SignalementController`) ; 404 pour le signalement d'autrui | 6 tests | Réalisé |
-| F06 Modération | Trace des décisions réalisée ; service, contrôle de l'auto-examen et routes à faire | TA16, TA20 partiels ; TA12–TA15, TA22 à écrire | En cours |
-| Rôles minimaux | Tables et rôles créés ; attribution aux comptes de démonstration à faire | TA17 à écrire | En cours |
+| F06 Modération | Routes A07–A09 (`ModerationController`) : rôle de modérateur, interdiction de l'auto-examen, décision justifiée et définitive, correction par nouvelle décision | 10 tests | Réalisé |
+| Rôles minimaux | Tables et rôles créés ; contrôle du rôle de modérateur réalisé ; attribution aux comptes de démonstration à faire | TA17 | En cours |
 
 À chaque exécution, je note la date, le commit, le résultat obtenu et les anomalies éventuelles.
