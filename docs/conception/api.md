@@ -2,7 +2,7 @@
 
 L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne la ressource et le verbe HTTP l'opération. Les routes protégées demandent d'être connecté et, pour la modération, d'avoir le rôle de modérateur.
 
-**État :** A01 à A04 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
+**État :** A01 à A06 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
 
 ## Les routes du POC
 
@@ -119,7 +119,7 @@ Valeurs acceptées :
 
 La valeur est normalisée et son format contrôlé ; l'élément est créé s'il n'existe pas encore, sinon le signalement est rattaché à l'élément existant. Le déclarant est toujours le compte connecté, et le statut toujours `EN_ATTENTE`, même si le client en envoie un autre. Le même incident (même élément, même date de contact, même compte) renvoie `422` avec le message « Vous avez déjà signalé cet élément pour un contact à cette date. »
 
-## A05 et A06 — Mes signalements
+## A05 et A06 — Mes signalements *(réalisées)*
 
 ```json
 {
@@ -129,7 +129,7 @@ La valeur est normalisée et son format contrôlé ; l'élément est créé s'il
 }
 ```
 
-Le détail (A06) reprend tous les champs du formulaire et le statut. Un signalement qui appartient à quelqu'un d'autre renvoie 404, comme s'il n'existait pas : on ne révèle pas son existence.
+La liste (A05) est triée du plus récent au plus ancien. Le détail (A06) reprend tous les champs du formulaire, le statut et la date de dépôt (`depose_le`). Un signalement qui appartient à quelqu'un d'autre renvoie 404, comme s'il n'existait pas : on ne révèle pas son existence.
 
 ## A07 et A08 — Examiner
 
