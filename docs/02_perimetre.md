@@ -53,6 +53,5 @@ Le canal « SMS » du formulaire indique simplement comment la personne a été 
 ## Ce qui reste ouvert
 
 - la préparation des comptes de démonstration ;
-- la longueur maximale de la description ;
 - la conservation et la suppression des données ;
 - l'hébergement de la démonstration.

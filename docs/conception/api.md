@@ -2,7 +2,7 @@
 
 L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne la ressource et le verbe HTTP l'opération. Les routes protégées demandent d'être connecté et, pour la modération, d'avoir le rôle de modérateur.
 
-**État :** A01, A02 et A03 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
+**État :** A01 à A04 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
 
 ## Les routes du POC
 
@@ -89,7 +89,7 @@ Le client présente ensuite ce jeton dans l'en-tête `Authorization: Bearer <jet
 
 `DELETE /api/session` (connecté) invalide le jeton utilisé et renvoie `204`.
 
-## A04 — Déposer un signalement
+## A04 — Déposer un signalement *(réalisée)*
 
 ```json
 {
@@ -115,7 +115,9 @@ Valeurs acceptées :
 - `nature_demande` : `ARGENT`, `IDENTIFIANTS`, `CODE_SECURITE`, `DONNEES_PERSONNELLES`, `CLIC_LIEN`, `INSTALLATION_LOGICIEL`, `AUTRE` ;
 - `categorie` : l'un des onze codes de catégorie.
 
-`identite_pretendue` est facultatif ; tous les autres champs sont obligatoires. Il n'y a aucun fichier. La date du contact est différente de la date de dépôt, qui est enregistrée automatiquement.
+`identite_pretendue` est facultatif (150 caractères au plus) ; tous les autres champs sont obligatoires. La description compte 2 000 caractères au plus. La date du contact ne peut pas être dans le futur ; elle est différente de la date de dépôt, enregistrée automatiquement. Il n'y a aucun fichier.
+
+La valeur est normalisée et son format contrôlé ; l'élément est créé s'il n'existe pas encore, sinon le signalement est rattaché à l'élément existant. Le déclarant est toujours le compte connecté, et le statut toujours `EN_ATTENTE`, même si le client en envoie un autre. Le même incident (même élément, même date de contact, même compte) renvoie `422` avec le message « Vous avez déjà signalé cet élément pour un contact à cette date. »
 
 ## A05 et A06 — Mes signalements
 
