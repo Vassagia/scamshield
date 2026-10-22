@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ReputationController;
+use App\Http\Controllers\Api\SignalementController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,4 +19,7 @@ Route::post('/session', [AuthController::class, 'connecter']);       // A03
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/session', [AuthController::class, 'deconnecter']);
+
+    // Signalements de l'utilisateur connecté (F04, F05)
+    Route::post('/signalements', [SignalementController::class, 'deposer']);          // A04
 });
