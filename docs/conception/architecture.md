@@ -38,9 +38,10 @@ Je suis l'arborescence standard de Laravel :
 |---|---|
 | `app/Models` | Les modèles Eloquent : `User`, `Role`, `Element`, `Categorie`, `Signalement`, `DecisionModeration` |
 | `app/Services` | La logique qui n'appartient ni à un modèle ni à un contrôleur, comme la normalisation des éléments (`NormaliseurElement`) |
-| `app/Http/Controllers/Api` | Les contrôleurs de l'API (à venir) |
-| `routes/api.php` | Les routes de l'API (à venir, avec `php artisan install:api`) |
+| `app/Http/Controllers/Api` | Les contrôleurs de l'API, par exemple `AuthController` pour les comptes et la connexion |
+| `routes/api.php` | Les routes de l'API, installées avec `php artisan install:api` |
 | `resources/views` | Les pages de l'interface web (à venir) |
+| `lang/fr` | Les messages d'erreur de validation en français |
 | `database/migrations` | La structure des tables, en PHP |
 | `database/seeders` | Les données de référence : rôles et catégories |
 | `tests/Unit`, `tests/Feature` | Les tests automatisés |
@@ -49,7 +50,7 @@ Le détail des choix (versions, base de données, tests) est dans les [choix tec
 
 ## Sécurité
 
-- Pour l'authentification, je prévois **Sanctum**, la solution de Laravel présentée dans le cours : le client se connecte, reçoit un jeton et le présente ensuite à chaque requête. Les routes protégées utiliseraient le middleware `auth:sanctum`. Ce choix reste à confirmer au moment de réaliser la connexion.
+- L'authentification utilise **Sanctum**, la solution de Laravel présentée dans le cours : le client se connecte, reçoit un jeton et le présente ensuite à chaque requête. Les routes protégées utilisent le middleware `auth:sanctum`.
 - Les droits sont contrôlés côté serveur à chaque requête.
 - Le formulaire est validé côté serveur, quoi qu'envoie le client.
 - Aucune donnée privée n'apparaît dans les réponses publiques.
@@ -57,7 +58,6 @@ Le détail des choix (versions, base de données, tests) est dans les [choix tec
 
 ## Ce qui reste à décider
 
-- les données demandées à l'inscription ;
 - la préparation des comptes de démonstration ;
 - la consommation éventuelle d'une API externe (par exemple un service de réputation d'URL) ;
 - l'hébergement de la démonstration.
