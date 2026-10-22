@@ -1,12 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ReputationController;
 use Illuminate\Support\Facades\Route;
 
 /*
 | Routes de l'API ScamShield.ch (préfixe /api).
 | La documentation des routes se trouve dans docs/conception/api.md.
 */
+
+// Recherche publique (F01, F02)
+Route::get('/reputation', [ReputationController::class, 'rechercher']);   // A01
 
 // Comptes et sessions (F03)
 Route::post('/comptes', [AuthController::class, 'inscrire']);        // A02

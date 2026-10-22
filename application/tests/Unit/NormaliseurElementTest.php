@@ -121,6 +121,43 @@ class NormaliseurElementTest extends TestCase
         $this->normaliseur->normaliser(Element::URL, $saisie);
     }
 
+    public static function formatsValides(): array
+    {
+        return [
+            'téléphone' => [Element::TELEPHONE, '+41791234567'],
+            'e-mail' => [Element::EMAIL, 'info@banque.ch'],
+            'domaine' => [Element::DOMAINE, 'banque-securite.ch'],
+            'sous-domaine' => [Element::DOMAINE, 'login.banque-securite.ch'],
+            'URL' => [Element::URL, 'https://site.ch/Login?id=1'],
+        ];
+    }
+
+    #[DataProvider('formatsValides')]
+    public function test_un_format_valide_est_accepte(string $type, string $valeur): void
+    {
+        $this->assertNull($this->normaliseur->erreurDeFormat($type, $valeur));
+    }
+
+    public static function formatsInvalides(): array
+    {
+        return [
+            'téléphone avec lettres' => [Element::TELEPHONE, 'abc'],
+            'téléphone trop court' => [Element::TELEPHONE, '+4112'],
+            'e-mail sans arobase' => [Element::EMAIL, 'info.banque.ch'],
+            'domaine sans extension' => [Element::DOMAINE, 'banque'],
+            'domaine avec espace' => [Element::DOMAINE, 'ma banque.ch'],
+            'domaine commençant par un tiret' => [Element::DOMAINE, '-banque.ch'],
+            'valeur vide' => [Element::EMAIL, ''],
+            'valeur trop longue' => [Element::URL, 'https://site.ch/'.str_repeat('a', 500)],
+        ];
+    }
+
+    #[DataProvider('formatsInvalides')]
+    public function test_un_format_invalide_est_signale(string $type, string $valeur): void
+    {
+        $this->assertNotNull($this->normaliseur->erreurDeFormat($type, $valeur));
+    }
+
     public function test_un_type_inconnu_est_refuse(): void
     {
         $this->expectException(InvalidArgumentException::class);

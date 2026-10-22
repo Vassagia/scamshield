@@ -2,7 +2,7 @@
 
 L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne la ressource et le verbe HTTP l'opération. Les routes protégées demandent d'être connecté et, pour la modération, d'avoir le rôle de modérateur.
 
-**État :** A02 et A03 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
+**État :** A01, A02 et A03 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
 
 ## Les routes du POC
 
@@ -23,17 +23,20 @@ Il n'existe **aucune route publique** qui renvoie des signalements individuels.
 
 Le déclarant d'un signalement et l'auteur d'une décision ne sont jamais envoyés par le client : le serveur les déduit du compte connecté.
 
-## A01 — Rechercher un élément
+## A01 — Rechercher un élément *(réalisée)*
 
 `GET /api/reputation?type=TELEPHONE&valeur=079 123 45 67`
 
-La valeur est normalisée avant la recherche. Si l'élément a des signalements validés :
+La valeur est normalisée, puis son format est contrôlé : un numéro au format international (7 à 15 chiffres), une adresse e-mail, un nom de domaine ou une URL commençant par `http://` ou `https://`. Une saisie invalide renvoie `422` avec un message en français. Si l'élément a des signalements validés :
 
 ```json
 {
   "element": { "type": "TELEPHONE", "valeur": "+41791234567" },
   "nombre_signalements_valides": 3,
-  "categories_principales": ["FAUX_SUPPORT", "HAMECONNAGE"],
+  "categories_principales": [
+    { "code": "FAUX_SUPPORT", "libelle": "Faux support technique", "nombre": 2 },
+    { "code": "HAMECONNAGE", "libelle": "Hameçonnage (phishing)", "nombre": 1 }
+  ],
   "dernier_signalement_valide": "2026-09-08",
   "message": "Cet élément fait l'objet de signalements validés. Cette information ne constitue pas une preuve de fraude."
 }
@@ -50,6 +53,9 @@ Sans signalement validé :
   "message": "Aucun signalement validé connu. L'absence de signalement ne signifie pas l'absence de risque."
 }
 ```
+
+- **Catégories principales** : les trois catégories les plus fréquentes parmi les signalements validés, avec leur nombre ; à égalité, dans l'ordre alphabétique du code.
+- **Dernier signalement validé** : la date du contact la plus récente parmi les signalements validés.
 
 La réponse ne contient jamais d'identifiant de signalement, de description, d'identité ou de justification. La recherche ne crée pas d'élément en base.
 
