@@ -2,7 +2,7 @@
 
 L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne la ressource et le verbe HTTP l'opération. Les routes protégées demandent d'être connecté et, pour la modération, d'avoir le rôle de modérateur.
 
-**État :** A01 à A06 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
+**État :** les routes du POC, A01 à A09, sont réalisées et testées. Ce document sert de documentation des routes, avec la collection Postman.
 
 ## Les routes du POC
 
@@ -131,15 +131,17 @@ La valeur est normalisée et son format contrôlé ; l'élément est créé s'il
 
 La liste (A05) est triée du plus récent au plus ancien. Le détail (A06) reprend tous les champs du formulaire, le statut et la date de dépôt (`depose_le`). Un signalement qui appartient à quelqu'un d'autre renvoie 404, comme s'il n'existait pas : on ne révèle pas son existence.
 
-## A07 et A08 — Examiner
+## A07 et A08 — Examiner *(réalisées)*
 
 La file (A07) a la même forme que la liste personnelle, limitée aux signalements en attente et sans ceux du modérateur connecté. Le détail (A08) reprend tous les champs et les décisions déjà prises. Si le modérateur est l'auteur du signalement, la réponse est 403.
 
-## A09 — Décider
+## A09 — Décider *(réalisée)*
 
 ```json
 { "nouveau_statut": "VALIDE", "justification": "Récit cohérent, demande d'installation d'un logiciel de prise en main à distance." }
 ```
+
+`nouveau_statut` vaut `VALIDE` ou `REJETE` ; la justification est obligatoire (2 000 caractères au plus). Une décision qui ne change pas le statut est refusée (`422`). Pour corriger une erreur, on envoie une nouvelle décision : par exemple `REJETE` sur un signalement `VALIDE`. Les trois routes de modération exigent le rôle de modérateur, sinon `403` ; le rôle d'administrateur seul ne suffit pas. Un modérateur reçoit `403` sur son propre signalement.
 
 Le serveur complète la décision avec le modérateur connecté, l'ancien statut, la date et l'heure :
 
