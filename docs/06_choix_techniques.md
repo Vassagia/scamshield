@@ -83,6 +83,16 @@ Une table `categories` avec onze catégories, insérées par un seeder. Le choix
 - Un signalement qui a reçu une décision ne peut plus être supprimé, ni le modérateur qui l'a prise.
 - **Un modérateur ne peut pas traiter son propre signalement.** MySQL ne peut imposer cette règle qu'avec un déclencheur SQL, ce que je ne veux pas écrire à la main. Elle sera donc contrôlée dans le code de la modération, et prouvée par un test.
 
+## Authentification
+
+J'utilise **Sanctum**, la solution de Laravel présentée dans le cours pour les API. À la connexion, le client reçoit un jeton qu'il présente ensuite dans l'en-tête `Authorization: Bearer` de chaque requête protégée ; à la déconnexion, ce jeton est supprimé. Les routes protégées passent par le middleware `auth:sanctum`.
+
+- L'inscription demande un nom, une adresse e-mail et un mot de passe confirmé d'au moins 8 caractères. Je ne demande rien de plus : le POC n'a pas besoin d'autres données personnelles.
+- L'e-mail est enregistré en minuscules, pour qu'on ne puisse pas créer deux comptes avec la même adresse écrite différemment.
+- Le mot de passe est stocké chiffré, jamais en clair, et n'apparaît dans aucune réponse.
+- En cas d'échec de connexion, le message ne dit pas si c'est l'e-mail ou le mot de passe qui est faux, pour ne pas révéler quels comptes existent.
+- Les messages d'erreur de validation sont en français (`lang/fr/validation.php`).
+
 ## Tests
 
 - Les tests tournent sur **MySQL**, dans une base dédiée `scamshield_test`, et jamais sur la base de travail. Je n'ai pas gardé SQLite, prévu par défaut, parce qu'il ne se comporte pas exactement comme MySQL : la comparaison exacte des URL, par exemple, n'y fonctionne pas de la même façon. Un test qui passerait en SQLite ne prouverait rien pour MySQL.

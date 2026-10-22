@@ -52,7 +52,6 @@ Le canal « SMS » du formulaire indique simplement comment la personne a été 
 
 ## Ce qui reste ouvert
 
-- le mécanisme d'authentification et les données demandées à l'inscription ;
 - la préparation des comptes de démonstration ;
 - la longueur maximale de la description ;
 - la façon de calculer les « catégories principales » de la synthèse ;

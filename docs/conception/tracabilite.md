@@ -55,9 +55,10 @@ Les tests se lancent depuis `application/` avec `php artisan test`. Ils tournent
 | `tests/Unit/NormaliseurElementTest.php` | Les règles de normalisation des quatre types d'éléments (23 cas) | TA24, RM25 |
 | `tests/Feature/BaseDeTestTest.php` | Les tests utilisent bien MySQL et `scamshield_test` ; les seeders créent 2 rôles et 11 catégories | — |
 | `tests/Feature/SignalementTableTest.php` | Création en attente ; statut non imposable ; même incident refusé ; autre date ou autre utilisateur acceptés ; suppressions liées bloquées ; canal inconnu refusé | TA08, TA21 (au niveau de la base), RM05, RM13, RM27 |
+| `tests/Feature/AuthTest.php` | Création de compte, refus d'un e-mail déjà utilisé et des données invalides (messages en français), mot de passe chiffré, connexion avec jeton et rôles, refus de mauvais identifiants, accès refusé sans jeton, déconnexion | TA04, TA05 |
 | `tests/Feature/DecisionModerationTableTest.php` | Décision datée ; ni modification ni suppression ; correction par nouvelle décision ; justification obligatoire ; suppressions liées bloquées | TA16, TA20 (au niveau de la base), RM09, RM22, RM27 |
 
-Pour m'assurer que ces tests vérifient vraiment quelque chose, j'ai cassé volontairement trois règles (le préfixe suisse, la contrainte du même incident, l'interdiction de modifier une décision) : à chaque fois, le test correspondant a échoué. J'ai ensuite restauré le code.
+Pour m'assurer que ces tests vérifient vraiment quelque chose, j'ai cassé volontairement plusieurs règles (le préfixe suisse, la contrainte du même incident, l'interdiction de modifier une décision, l'unicité de l'e-mail) : à chaque fois, le test correspondant a échoué. J'ai ensuite restauré le code.
 
 ## État des exigences
 
@@ -66,7 +67,7 @@ Pour m'assurer que ces tests vérifient vraiment quelque chose, j'ai cassé volo
 | Modèle de données (six entités) | Migrations, modèles et relations | 16 tests sur la base | Réalisé |
 | Normalisation des éléments | `NormaliseurElement` | 23 cas | Réalisé |
 | F01/F02 Recherche et synthèse | Calcul de la synthèse et route A01 à faire | TA01–TA03 à écrire | À faire |
-| F03 Compte et connexion | À faire | TA04, TA05 à écrire | À faire |
+| F03 Compte et connexion | Routes A02, A03 et déconnexion (Sanctum) | 8 tests | Réalisé |
 | F04 Dépôt | Règles en base réalisées ; route A04 et validation à faire | TA21 partiel ; TA06–TA08 à écrire | En cours |
 | F05 Suivi | À faire | TA09–TA11 à écrire | À faire |
 | F06 Modération | Trace des décisions réalisée ; service, contrôle de l'auto-examen et routes à faire | TA16, TA20 partiels ; TA12–TA15, TA22 à écrire | En cours |

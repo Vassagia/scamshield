@@ -2,7 +2,7 @@
 
 L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne la ressource et le verbe HTTP l'opération. Les routes protégées demandent d'être connecté et, pour la modération, d'avoir le rôle de modérateur.
 
-**État : ces routes sont conçues mais pas encore réalisées.** Ce document sera complété au fur et à mesure, et servira de documentation des routes avec la collection Postman.
+**État :** A02 et A03 sont réalisées ; les autres routes sont conçues et seront réalisées au fil des tâches. Ce document sert de documentation des routes, avec la collection Postman.
 
 ## Les routes du POC
 
@@ -10,7 +10,8 @@ L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne
 |---|---|---|---|---|
 | A01 | `GET /api/reputation?type=…&valeur=…` | Public | Recherche un élément et renvoie sa synthèse | 200 synthèse (même vide) · 422 saisie invalide |
 | A02 | `POST /api/comptes` | Public | Crée un compte | 201 créé · 422 données invalides ou compte existant |
-| A03 | `POST /api/session` | Public | Se connecter | 200 connecté · 401 identifiants incorrects · 422 |
+| A03 | `POST /api/session` | Public | Se connecter | 200 jeton · 401 identifiants incorrects · 422 |
+| — | `DELETE /api/session` | Connecté | Se déconnecter | 204 · 401 |
 | A04 | `POST /api/signalements` | Connecté | Dépose un signalement | 201 en attente · 401 · 422 (y compris même incident) |
 | A05 | `GET /api/mes-signalements` | Connecté | Liste mes signalements | 200 · 401 |
 | A06 | `GET /api/mes-signalements/{id}` | Connecté, propriétaire | Détail d'un de mes signalements | 200 · 401 · 404 |
@@ -52,9 +53,35 @@ Sans signalement validé :
 
 La réponse ne contient jamais d'identifiant de signalement, de description, d'identité ou de justification. La recherche ne crée pas d'élément en base.
 
-## A02 et A03 — Compte et connexion
+## A02 et A03 — Compte et connexion *(réalisées)*
 
-Les champs exacts dépendront des données retenues pour l'inscription. À la connexion, le client recevra de quoi s'identifier dans les requêtes suivantes ; c'est un jeton si je retiens Sanctum.
+**A02 — Créer un compte**
+
+`POST /api/comptes`
+
+```json
+{ "name": "Léa Exemple", "email": "lea@exemple.ch", "password": "MotDePasse2026", "password_confirmation": "MotDePasse2026" }
+```
+
+Le nom est obligatoire (100 caractères au plus). L'e-mail doit être valide et pas encore utilisé ; il est enregistré en minuscules. Le mot de passe compte au moins 8 caractères, doit être confirmé et est stocké chiffré. Réponse `201` :
+
+```json
+{ "utilisateur": { "id": 1, "name": "Léa Exemple", "email": "lea@exemple.ch", "roles": [] } }
+```
+
+**A03 — Se connecter**
+
+`POST /api/session` avec `email` et `password`. Réponse `200` :
+
+```json
+{ "jeton": "1|Xy…", "utilisateur": { "id": 1, "name": "Léa Exemple", "email": "lea@exemple.ch", "roles": ["MODERATEUR"] } }
+```
+
+Le client présente ensuite ce jeton dans l'en-tête `Authorization: Bearer <jeton>` de chaque requête protégée. Des identifiants incorrects renvoient `401` avec le message « Identifiants incorrects. », sans préciser lequel des deux est faux.
+
+**Se déconnecter**
+
+`DELETE /api/session` (connecté) invalide le jeton utilisé et renvoie `204`.
 
 ## A04 — Déposer un signalement
 
