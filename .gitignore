@@ -11,8 +11,9 @@
 *.odt
 ~$*
 
-# Modèle binaire de l'outil UML
+# Modèle binaire de l'outil UML et fichier GanttProject
 *.asta
+*.gan
 
 # Secrets (l'application Laravel a aussi son propre .gitignore)
 .env

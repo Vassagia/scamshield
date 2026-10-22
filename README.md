@@ -21,6 +21,7 @@ Les signalements individuels ne sont jamais publics, et une recherche sans résu
 | [Règles métier](docs/04_regles_metier.md) | Les règles, le formulaire, les critères de modération |
 | [Glossaire](docs/05_glossaire.md) | Le vocabulaire du projet |
 | [Choix techniques](docs/06_choix_techniques.md) | Mes choix de réalisation et leurs raisons |
+| [Planification](docs/07_planification.md) | Découpage du travail, jalons, chemin critique et façon de travailler |
 | [Cas d'utilisation](docs/conception/cas_utilisation.md) | UC01 à UC10 |
 | [Processus de signalement](docs/conception/workflow.md) | Le parcours d'un signalement et ses statuts |
 | [Modèle de données](docs/conception/modele_donnees.md) | Les tables |
@@ -79,6 +80,6 @@ php artisan test
 
 ## Où en est le projet
 
-- **Réalisé** : environnement, base de données complète (six entités), données de référence (rôles et catégories), normalisation des éléments, 43 tests automatisés.
+- **Réalisé** : environnement, base de données complète (six entités), données de référence (rôles et catégories), normalisation des éléments, 43 tests automatisés lancés à chaque pull request.
 - **En cours** : authentification, routes de l'API, modération.
 - **À venir** : interface web, collection Postman, données de démonstration, analyse des solutions existantes.
