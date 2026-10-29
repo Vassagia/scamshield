@@ -1,6 +1,8 @@
 # Maquettes
 
-Je décris ici les écrans de l'interface web : ce qu'ils affichent, ce qu'on peut y faire et les messages à prévoir. Les maquettes graphiques restent à dessiner.
+Je décris ici les écrans de l'interface web : ce qu'ils affichent, ce qu'on peut y faire et les messages à prévoir.
+
+Les maquettes graphiques (fils de fer) sont dans Figma : **[ScamShield.ch — Maquettes](https://www.figma.com/design/bhZxL6ltEvnZQTcFvBWgSb)**. La page « Maquettes » contient les écrans M01 à M07 ; la page « Composants » contient les éléments réutilisés (en-tête, boutons, champ de saisie). Chaque écran indique en haut son code et qui peut y accéder.
 
 ## Principes
 
