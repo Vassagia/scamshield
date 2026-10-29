@@ -26,3 +26,6 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# Livrables (Word, PDF, images, Gantt) : conservés en local, hors dépôt
+docs/livrables/
