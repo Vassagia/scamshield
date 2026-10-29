@@ -60,20 +60,23 @@ Dans le dépôt, chaque séance correspond à un *milestone* qui regroupe ses is
 
 Je travaille seule : les tâches s'enchaînent donc pour la plupart les unes après les autres. Les dépendances suivent aussi la logique du produit. On ne peut pas déposer un signalement sans être connecté, ni modérer sans signalement, ni construire les pages de modération avant la modération.
 
-**Le chemin critique** est la chaîne qui fixe la date de fin :
+**Les tâches terminées sont placées à leurs dates réelles.** Le Gantt montre ainsi ce qui s'est vraiment passé : le cahier des charges et la conception en août et septembre, la base de données le 1er octobre, puis l'essentiel de l'API le 22 octobre et les maquettes le 29 octobre. Ces tâches n'ont plus de dépendances entre elles, sinon GanttProject les déplacerait au plus tôt après leurs prédécesseurs.
 
-```
-3.3 Tests automatisés → 3.4 Authentification → 3.5 Recherche → 3.6 Dépôt → 3.7 Suivi → 3.8 Modération
-→ 2.3 Maquettes → 3.11 Pages publiques → 3.12 Pages de modération → 3.13 Données de démonstration
-→ 4.1 Postman → 4.3 Routes → 4.2 Rapport de tests → 4.4 Documentation → J2
+**Le chemin critique** concerne ce qui reste à faire, à partir du 30 octobre :
+
+```text
+3.13 Données de démonstration → 3.11 Pages publiques et utilisateur → 3.12 Pages de modération
+→ 3.10 API externe (RDAP) → 4.1 Postman → 4.3 Routes → 4.2 Rapport de tests → 4.4 Documentation → J2
 → 5.1 SWOT → J3 → 5.2 Présentation → 5.3 Répétition → J4
 ```
 
-**Hors du chemin critique**, deux tâches ont une marge : l'historique de modération (3.9) et l'intégration d'une API externe (3.10). Elles peuvent glisser sans retarder la démonstration. C'est voulu : l'historique est une fonctionnalité souhaitable, et l'API externe un enrichissement. Le noyau du produit n'en dépend pas.
+Les tâches s'enchaînent sans marge jusqu'aux jalons du cours : un retard sur l'une d'elles décale la suivante.
+
+**Hors du chemin critique**, l'historique de modération (3.9) a un jour de marge. C'est voulu : c'est une fonctionnalité souhaitable, et la consultation des décisions passées existe déjà dans l'examen d'un signalement.
 
 ## Calendrier
 
-Le Gantt compte les jours ouvrés, du lundi au vendredi, selon le calendrier du canton du Jura. Aucun jour férié ne tombe entre fin octobre et la présentation. La période sans tâche planifiée, entre le 1er et le 22 octobre, correspond à l'interruption des cours entre S7 (30.09) et S8 (22.10).
+Le Gantt compte les jours ouvrés, du lundi au vendredi. J'y ai marqué les vacances scolaires du canton du Jura, celles d'automne (du 5 au 16 octobre 2026) et celles de Noël (du 24 décembre 2026 au 8 janvier 2027). Aucun jour férié jurassien ne tombe un jour ouvré entre fin octobre et la présentation du 17 décembre : la Toussaint est un dimanche, et le premier férié suivant est Noël. Les vacances d'automne expliquent l'absence de tâche entre le 2 et le 21 octobre.
 
 ## Comment je travaille
 
