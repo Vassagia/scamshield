@@ -2,6 +2,8 @@
 
 Le modèle compte six entités. Elles sont réalisées en MySQL au moyen de migrations Laravel, et manipulées avec des modèles Eloquent.
 
+
+Le diagramme de classes UML est modélisé dans Astah : `docs/conception/ScamShield_CH_Modele_Classes_v1.0.asta` (image dans `livrables/`). Il reprend les six entités avec leurs attributs, les quatre énumérations (statut, type d'élément, canal, nature de la demande) et les six associations avec leurs multiplicités et le nom des rôles, tels qu'ils sont codés dans les modèles Laravel.
 ## Vue d'ensemble
 
 ```
@@ -16,6 +18,8 @@ users ──< signalements >── elements
 
 `──<` se lit « un vers plusieurs ». Un utilisateur dépose plusieurs signalements, un élément en reçoit plusieurs, une catégorie en classe plusieurs, et un signalement peut recevoir plusieurs décisions. Un utilisateur peut avoir plusieurs rôles, et un rôle être attribué à plusieurs utilisateurs.
 
+
+Le diagramme de classes UML est modélisé dans Astah : `docs/conception/ScamShield_CH_Modele_Classes_v1.0.asta` (image dans `livrables/`). Il reprend les six entités avec leurs attributs, les quatre énumérations (statut, type d'élément, canal, nature de la demande) et les six associations avec leurs multiplicités et le nom des rôles, tels qu'ils sont codés dans les modèles Laravel.
 ## Les tables
 
 ### `users` — Utilisateur
@@ -99,16 +103,22 @@ Les onze catégories sont insérées par un seeder.
 
 Pas de colonne `updated_at` : une décision ne se modifie pas. Le modèle `DecisionModeration` refuse aussi toute modification ou suppression.
 
+
+Le diagramme de classes UML est modélisé dans Astah : `docs/conception/ScamShield_CH_Modele_Classes_v1.0.asta` (image dans `livrables/`). Il reprend les six entités avec leurs attributs, les quatre énumérations (statut, type d'élément, canal, nature de la demande) et les six associations avec leurs multiplicités et le nom des rôles, tels qu'ils sont codés dans les modèles Laravel.
 ## Ce que la base ne contrôle pas elle-même
 
 Deux règles sont contrôlées par le code de l'application, et prouvées par des tests :
 - **un modérateur ne peut pas décider sur son propre signalement** : il faudrait sinon comparer deux tables dans un déclencheur SQL ;
 - **le statut d'un signalement ne peut pas être choisi au dépôt** : le champ n'est pas remplissable depuis le formulaire.
 
+
+Le diagramme de classes UML est modélisé dans Astah : `docs/conception/ScamShield_CH_Modele_Classes_v1.0.asta` (image dans `livrables/`). Il reprend les six entités avec leurs attributs, les quatre énumérations (statut, type d'élément, canal, nature de la demande) et les six associations avec leurs multiplicités et le nom des rôles, tels qu'ils sont codés dans les modèles Laravel.
 ## Tables techniques de Laravel
 
 Laravel ajoute ses propres tables : `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` et `migrations`. Elles ne font pas partie du modèle métier.
 
+
+Le diagramme de classes UML est modélisé dans Astah : `docs/conception/ScamShield_CH_Modele_Classes_v1.0.asta` (image dans `livrables/`). Il reprend les six entités avec leurs attributs, les quatre énumérations (statut, type d'élément, canal, nature de la demande) et les six associations avec leurs multiplicités et le nom des rôles, tels qu'ils sont codés dans les modèles Laravel.
 ## Pour plus tard
 
 Une table de contestations et un journal technique général pourraient s'ajouter sans modifier les six tables existantes.
