@@ -17,7 +17,7 @@ Le système est ScamShield.ch. Quatre acteurs l'utilisent : le visiteur, l'utili
 
 UC01 et UC02 forment un seul parcours : une recherche renvoie directement la synthèse.
 
-Le diagramme des cas d'utilisation se trouve dans `ScamShield_CH_Use_Cases_v0.1.asta`, avec son explication dans `livrables/`. UC01 à UC07 forment la vue principale ; UC08, UC09 et UC10 sont annotés « soutien », « souhaitable » et « futur ». Je n'ai pas représenté de cas pour un calcul de risque, puisqu'il n'y en a pas.
+Les diagrammes et les descriptions textuelles des cas principaux sont rassemblés dans `livrables/ScamShield_CH_Cas_Utilisation_v1.0.pdf`. J'ai réparti les cas sur deux diagrammes, comme le recommande le cours C332 au-delà de six à huit cas : le premier pour le visiteur et l'utilisateur inscrit (UC01 à UC06), le second pour le modérateur et l'administrateur (UC07 à UC09). La recherche inclut toujours la synthèse, les fonctions réservées aux comptes incluent la connexion, et la consultation de l'historique étend la modération. La contestation (UC10) n'est pas dessinée : c'est une évolution future.
 
 ---
 
