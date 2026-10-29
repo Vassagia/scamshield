@@ -29,7 +29,7 @@ Le travail est découpé en cinq phases, de la conception à la présentation. C
 | 3.7 | Développer le suivi de ses signalements | S10 |
 | 3.8 | Développer la modération | S10 |
 | 3.9 | Développer l'historique de modération *(souhaitable)* | S11 |
-| 3.10 | Intégrer une API externe | S11 |
+| 3.10 | Intégrer une API externe (RDAP) | S11 |
 | 3.11 | Construire les pages publiques et utilisateur | S11 |
 | 3.12 | Construire les pages de modération | S11 |
 | 3.13 | Générer le jeu de données de démonstration | S12 |
@@ -37,7 +37,7 @@ Le travail est découpé en cinq phases, de la conception à la présentation. C
 | 4.1 | Constituer la collection Postman | |
 | 4.2 | Rédiger le rapport de tests | |
 | 4.3 | Documenter les routes de l'API | |
-| 4.4 | Finaliser la documentation technique | J2 – 19.11 |
+| 4.4 | Assembler le dossier technique (Word) | J2 – 19.11 |
 | **5** | **Analyse et présentation** | |
 | 5.1 | Analyser les offres concurrentes (SWOT) | J3 – 26.11 |
 | 5.2 | Préparer la présentation et la démonstration | |
@@ -50,9 +50,9 @@ Les jalons suivent le calendrier du cours :
 | Jalon | Date | Ce qui doit être prêt |
 |---|---|---|
 | J1 | 17.09.2026 | Cahier des charges remis |
-| J2 | 19.11.2026 (S12) | Démonstration technique ; dépôt des sources, du cahier des charges et des documents techniques |
+| J2 | 19.11.2026 (S12) | Démonstration technique au prof : pages, API externe, Postman, rapport de tests, documentation des routes et dossier technique prêts |
 | J3 | 26.11.2026 (S13) | Analyse des offres concurrentes et synthèse SWOT |
-| J4 | 17.12.2026 (S14) | Présentation de 15 minutes |
+| J4 | 17.12.2026 (S14) | Présentation de 15 minutes ; dépôt des sources zippées, du cahier des charges et du dossier technique (23h59 par défaut ) |
 
 Dans le dépôt, chaque séance correspond à un *milestone* qui regroupe ses issues.
 
