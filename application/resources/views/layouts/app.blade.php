@@ -56,6 +56,14 @@
         .message { padding: .85rem 1.1rem; border-radius: 8px; margin-bottom: 1.25rem; border: 1px solid; }
         .message.erreur { background: var(--erreur-fond); border-color: #f0c4bf; color: #6d1810; }
         .message.succes, .message.info { background: var(--confirme-fond); border-color: #c5d6e8; color: var(--nuit); }
+        .bandeau-compte { background: var(--ambre-fond); border: 1px solid #f0d29a; border-left: 4px solid var(--ambre); border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin-bottom: 1.25rem; color: #5b3a07; }
+        .bandeau-compte p { margin: 0; max-width: var(--mesure); }
+        .bandeau-compte .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .8rem; }
+        a.lien-bouton { display: inline-block; font-weight: 700; text-decoration: none; background: var(--ardoise); color: #fff; border-radius: 8px; padding: .55rem 1.15rem; }
+        a.lien-bouton:hover { background: var(--ardoise-fonce); color: #fff; }
+        a.lien-bouton.secondaire { background: #fff; color: var(--ardoise); box-shadow: inset 0 0 0 1px #b9c4d1; }
+        fieldset:disabled { opacity: .55; }
+        fieldset:disabled * { cursor: not-allowed; }
         .prudence { background: var(--ambre-fond); border-left: 4px solid var(--ambre); padding: .85rem 1.1rem; border-radius: 0 8px 8px 0; color: #5b3a07; margin: 0; }
 
         table { width: 100%; border-collapse: collapse; background: #fff; }
