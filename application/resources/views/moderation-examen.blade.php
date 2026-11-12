@@ -3,6 +3,8 @@
 @section('titre', 'Examiner un signalement')
 
 @section('contenu')
+    {{-- Espace personnel : sans compte, on part vers la connexion avant que la page ne s'affiche (pas de clignotement). --}}
+    <script>if (!localStorage.getItem('scamshield.jeton')) location.replace('/connexion?suite=' + encodeURIComponent(location.pathname));</script>
     <p><a href="/moderation">Retour à la file des signalements</a></p>
     <h1>Examiner le signalement n° {{ $id }}</h1>
     <div id="message" hidden></div>
