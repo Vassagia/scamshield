@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Element;
 use App\Services\NormaliseurElement;
+use App\Services\RdapClient;
 use App\Services\SyntheseElement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class ReputationController extends Controller
     public function __construct(
         private NormaliseurElement $normaliseur,
         private SyntheseElement $synthese,
+        private RdapClient $rdap,
     ) {}
 
     /**
@@ -33,6 +35,11 @@ class ReputationController extends Controller
 
         $valeur = $this->normaliseur->normaliserSaisie($donnees['type'], $donnees['valeur'], 'valeur');
 
-        return response()->json($this->synthese->pour($donnees['type'], $valeur));
+        $resultat = $this->synthese->pour($donnees['type'], $valeur);
+
+        // Donnée externe : la date de création du domaine, demandée au service RDAP.
+        $resultat['domaine'] = $this->rdap->pourElement($donnees['type'], $valeur);
+
+        return response()->json($resultat);
     }
 }
