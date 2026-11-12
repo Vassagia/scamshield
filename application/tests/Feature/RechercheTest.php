@@ -122,7 +122,7 @@ class RechercheTest extends TestCase
             ->assertDontSee('Support Microsoft')
             ->assertDontSee($signalement->declarant->email);
         $this->assertSame(
-            ['element', 'nombre_signalements_valides', 'categories_principales', 'dernier_signalement_valide', 'message'],
+            ['element', 'nombre_signalements_valides', 'categories_principales', 'dernier_signalement_valide', 'message', 'domaine'],
             array_keys($reponse->json()),
         );
     }
