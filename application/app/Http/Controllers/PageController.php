@@ -39,4 +39,15 @@ class PageController extends Controller
     {
         return view('mes-signalements', ['libellesCategories' => Categorie::pluck('libelle', 'code')]);
     }
+
+    public function moderation(): View
+    {
+        return view('moderation', ['libellesCategories' => Categorie::pluck('libelle', 'code')]);
+    }
+
+    /** L'identifiant vient de l'adresse ; le contrôle d'accès (rôle, auto-examen) est fait par l'API. */
+    public function examiner(int $id): View
+    {
+        return view('moderation-examen', ['id' => $id]);
+    }
 }

@@ -40,7 +40,8 @@ Je suis l'arborescence standard de Laravel :
 | `app/Services` | La logique qui n'appartient ni à un modèle ni à un contrôleur, comme la normalisation des éléments (`NormaliseurElement`) |
 | `app/Http/Controllers/Api` | Les contrôleurs de l'API : `AuthController` (comptes), `ReputationController` (recherche), `SignalementController` (dépôt et suivi), `ModerationController` (modération) |
 | `routes/api.php` | Les routes de l'API, installées avec `php artisan install:api` |
-| `resources/views` | Les pages de l'interface web ; la première, `recherche.blade.php`, est la page d'accueil |
+| `resources/views` | Les pages de l'interface web (vues Blade) : la mise en page commune `layouts/app.blade.php`, puis une vue par écran (recherche, connexion, dépôt, suivi, file de modération, examen) |
+| `app/Http/Controllers/PageController.php` | Affiche les pages et leur fournit les listes fixes des formulaires (catégories, canaux, natures de demande) |
 | `lang/fr` | Les messages d'erreur de validation en français |
 | `database/migrations` | La structure des tables, en PHP |
 | `database/seeders` | Les données de référence : rôles et catégories |

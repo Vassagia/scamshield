@@ -4,6 +4,8 @@ Je décris ici les écrans de l'interface web : ce qu'ils affichent, ce qu'on pe
 
 Les maquettes graphiques (fils de fer) sont dans Figma : **[ScamShield.ch — Maquettes](https://www.figma.com/design/bhZxL6ltEvnZQTcFvBWgSb)**. La page « Maquettes » contient les écrans M01 à M07 ; la page « Composants » contient les éléments réutilisés (en-tête, boutons, champ de saisie). Chaque écran indique en haut son code et qui peut y accéder.
 
+**Réalisation.** Les sept écrans existent maintenant en pages Blade, servies par Laravel : `/` (M01, M02), `/connexion` (M03), `/signaler` (M04), `/mes-signalements` (M05), `/moderation` (M06) et `/moderation/{id}` (M07). Elles partagent une même mise en page (`resources/views/layouts/app.blade.php`) avec un menu qui s'adapte : « Mes signalements » n'apparaît qu'une fois connectée, « Modération » seulement pour un compte qui a ce rôle. Les pages ne touchent pas directement aux données : elles appellent l'API en JavaScript, avec le jeton Sanctum reçu à la connexion et gardé dans le navigateur. Les contrôles d'accès restent donc ceux de l'API : une page de modération ouverte par un compte sans le rôle affiche simplement le refus renvoyé par l'API. L'écran d'examen (M07) montre aussi l'historique des décisions prises sur le signalement.
+
 ## Principes
 
 - Une action principale par écran, des libellés simples.
