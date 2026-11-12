@@ -17,7 +17,7 @@
         }
         * { box-sizing: border-box; }
         /* Le texte grandit un peu avec l'écran, de 16 px sur téléphone à 19 px sur un très grand écran. */
-        html { -webkit-text-size-adjust: 100%; font-size: clamp(16px, 0.55vw + 11px, 19px); }
+        html { -webkit-text-size-adjust: 100%; font-size: clamp(16px, 0.5vw + 11px, 18px); }
         body { min-height: 100vh; display: flex; flex-direction: column; margin: 0; font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; font-size: 1.0625rem; background: var(--brume); color: var(--texte); line-height: 1.55; }
         a { color: var(--ardoise); text-underline-offset: .18em; }
         a:hover { color: var(--nuit); }
@@ -34,8 +34,8 @@
         nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--ambre); border-radius: 0; }
         nav .qui { color: #9fb2c8; font-size: .9rem; padding: .4rem .2rem .4rem .7rem; border-left: 1px solid rgba(255, 255, 255, .2); }
 
-        main { flex: 1; padding: 2rem 0 3.5rem; }
-        h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem); line-height: 1.2; margin: 0 0 1.25rem; color: var(--nuit); }
+        main { flex: 1; padding: 1.3rem 0 1.9rem; }
+        h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem); line-height: 1.2; margin: 0 0 1rem; color: var(--nuit); }
         h2 { font-size: 1.25rem; color: var(--nuit); margin: 0 0 .9rem; }
         .carte { background: var(--papier); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
         .aide { color: var(--discret); font-size: .92rem; margin: .35rem 0 0; }
@@ -56,9 +56,9 @@
         .message { padding: .85rem 1.1rem; border-radius: 8px; margin-bottom: 1.25rem; border: 1px solid; }
         .message.erreur { background: var(--erreur-fond); border-color: #f0c4bf; color: #6d1810; }
         .message.succes, .message.info { background: var(--confirme-fond); border-color: #c5d6e8; color: var(--nuit); }
-        .bandeau-compte { background: var(--ambre-fond); border: 1px solid #f0d29a; border-left: 4px solid var(--ambre); border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin-bottom: 1.25rem; color: #5b3a07; }
-        .bandeau-compte p { margin: 0; max-width: var(--mesure); }
-        .bandeau-compte .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .8rem; }
+        .bandeau-compte { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap; background: var(--ambre-fond); border: 1px solid #f0d29a; border-left: 4px solid var(--ambre); border-radius: 0 8px 8px 0; padding: .8rem 1.2rem; margin-bottom: 1rem; color: #5b3a07; }
+        .bandeau-compte p { margin: 0; flex: 1 1 32rem; max-width: 62ch; }
+        .bandeau-compte .actions { display: flex; gap: .6rem; flex-wrap: wrap; flex: none; }
         a.lien-bouton { display: inline-block; font-weight: 700; text-decoration: none; background: var(--ardoise); color: #fff; border-radius: 8px; padding: .55rem 1.15rem; }
         a.lien-bouton:hover { background: var(--ardoise-fonce); color: #fff; }
         a.lien-bouton.secondaire { background: #fff; color: var(--ardoise); box-shadow: inset 0 0 0 1px #b9c4d1; }
@@ -79,9 +79,11 @@
         dl { display: grid; grid-template-columns: 12rem 1fr; gap: .55rem 1rem; margin: 0; } dt { color: var(--discret); } dd { margin: 0; }
         /* Pied de page : un bandeau collé en bas de la fenêtre, même quand la page est courte. */
         footer { background: #E3E9F0; border-top: 1px solid var(--trait); color: var(--discret); font-size: .9rem; }
-        footer .contenu { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: 1.4rem 0; }
-        footer p { max-width: var(--mesure); margin: 0; }
+        footer .contenu { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: 1rem 0; }
+        footer p { max-width: 95ch; margin: 0; }
         footer .marque { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--nuit); }
+        footer .signature { display: flex; flex-direction: column; gap: .15rem; }
+        footer .copyright { font-size: .85rem; }
         [hidden] { display: none !important; }
         @media (max-width: 680px) {
             .grille-2 { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; } dt { margin-top: .4rem; }
@@ -131,7 +133,10 @@
 
 <footer>
     <div class="contenu">
-        <span class="marque">ScamShield.ch</span>
+        <div class="signature">
+            <span class="marque">ScamShield.ch</span>
+            <span class="copyright">&copy; {{ date('Y') }} Ana Maria Voisard</span>
+        </div>
         <p>Prototype réalisé dans le cadre du cours C732 à l'ESIG. Les signalements publiés ont été vérifiés par un modérateur, mais l'absence de signalement ne garantit jamais qu'un contact est honnête.</p>
     </div>
 </footer>
