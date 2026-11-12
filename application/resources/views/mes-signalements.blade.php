@@ -3,6 +3,8 @@
 @section('titre', 'Mes signalements')
 
 @section('contenu')
+    {{-- Espace personnel : sans compte, on part vers la connexion avant que la page ne s'affiche (pas de clignotement). --}}
+    <script>if (!localStorage.getItem('scamshield.jeton')) location.replace('/connexion?suite=' + encodeURIComponent(location.pathname));</script>
     <h1>Mes signalements</h1>
 
     <section class="carte" id="liste-vide" hidden>

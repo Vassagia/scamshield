@@ -74,8 +74,11 @@
         if (statut === 201) await connecter(donneesForm.email, donneesForm.password);
     });
 
-    if (new URLSearchParams(location.search).has('suite')) {
-        afficherMessage('message', 'info', 'Connectez-vous pour continuer.');
+    // Le message dépend de l'endroit d'où l'on vient.
+    if (suite === '/signaler') {
+        afficherMessage('message', 'info', 'Pour envoyer un signalement, connectez-vous ou créez un compte. Vous reviendrez ensuite directement au formulaire.');
+    } else if (new URLSearchParams(location.search).has('suite')) {
+        afficherMessage('message', 'info', 'Cette page est réservée aux personnes connectées. Connectez-vous pour continuer.');
     }
 </script>
 @endpush
