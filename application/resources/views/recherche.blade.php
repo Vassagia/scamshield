@@ -74,6 +74,7 @@
                 <div id="r-date"></div>
             </div>
         </div>
+        <p id="r-domaine" class="aide" hidden></p>
         <div id="r-bloc-categories">
             <h3 style="font-size:.85rem;text-transform:uppercase;color:var(--discret);margin:0 0 .3rem">Catégories principales</h3>
             <ul class="categories" id="r-categories"></ul>
@@ -125,6 +126,20 @@
         $('erreur').hidden = false;
     }
 
+    // Donnée externe : la date de création du domaine, obtenue auprès du service public RDAP.
+    function afficherDomaine(d) {
+        const p = $('r-domaine');
+        p.hidden = !d;
+        if (!d) return;
+        if (d.date_creation) {
+            const date = new Date(d.date_creation).toLocaleDateString('fr-CH');
+            const recent = d.age_jours < 90 ? ' — domaine très récent' : '';
+            p.textContent = `Le domaine ${d.nom} a été créé le ${date}, il y a ${d.age_jours} jours${recent} (source : RDAP).`;
+        } else {
+            p.textContent = `Date de création du domaine ${d.nom} non disponible : le registre ne la publie pas ou ne connaît pas ce domaine (source : RDAP).`;
+        }
+    }
+
     function afficherSynthese(s) {
         $('r-valeur').textContent = s.element.valeur;
         $('r-nombre').textContent = s.nombre_signalements_valides;
@@ -139,6 +154,8 @@
             return li;
         }));
         $('r-bloc-categories').hidden = s.categories_principales.length === 0;
+
+        afficherDomaine(s.domaine);
 
         $('r-message').textContent = s.message;
         $('r-message').classList.toggle('neutre', s.nombre_signalements_valides === 0);
