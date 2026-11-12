@@ -4,10 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titre') — ScamShield.ch</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <style>
+        /* Police embarquée dans le projet (public/fonts), sous licence libre SIL OFL : pas de dépendance à Internet. */
+        @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/atkinson-hyperlegible-400-normal.woff2") format("woff2"); }
+        @font-face { font-family: "Atkinson Hyperlegible"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/atkinson-hyperlegible-400-italic.woff2") format("woff2"); }
+        @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/atkinson-hyperlegible-700-normal.woff2") format("woff2"); }
         /* Couleurs : bleu nuit pour la confiance, ambre réservé à la vigilance. Jamais de vert « tout va bien ». */
         :root {
             --nuit: #14263F; --ardoise: #2F5D8A; --ardoise-fonce: #234a70; --brume: #EEF2F6; --papier: #FFFFFF;
@@ -118,6 +119,7 @@
         <nav aria-label="Navigation principale">
             <a href="/">Vérifier</a>
             <a href="/signaler">Signaler</a>
+            <a href="/aide">Aide</a>
             <a href="/mes-signalements" data-connecte hidden>Mes signalements</a>
             <a href="/moderation" data-moderateur hidden>Modération</a>
             <a href="/connexion" data-deconnecte>Se connecter</a>
