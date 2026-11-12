@@ -3,6 +3,13 @@
 @section('titre', 'Connexion')
 
 @section('contenu')
+    <style>
+        .grille-2 > .carte { display: flex; flex-direction: column; margin-bottom: 0; }
+        .pourquoi { margin-top: auto; padding-top: 1.4rem; border-top: 1px solid var(--trait); }
+        .pourquoi h3 { font-size: 1.02rem; color: var(--nuit); margin: 1.2rem 0 .4rem; }
+        .pourquoi p { color: var(--discret); font-size: .95rem; margin: 0 0 .55rem; }
+        form + .pourquoi { margin-top: 1.6rem; }
+    </style>
     <h1>Se connecter ou créer un compte</h1>
     <div id="message" hidden></div>
 
@@ -14,6 +21,11 @@
                 <div class="champ"><label for="c-password">Mot de passe</label><input id="c-password" name="password" type="password" autocomplete="current-password" required></div>
                 <button class="bouton" type="submit">Se connecter</button>
             </form>
+            <div class="pourquoi">
+                <h3>À quoi sert un compte ?</h3>
+                <p>Il vous permet de signaler une tentative d'arnaque et de suivre ce que deviennent vos signalements.</p>
+                <p>La vérification d'un numéro, d'une adresse e-mail ou d'un site reste ouverte à tous, sans compte. Votre nom n'est jamais affiché à côté de vos signalements.</p>
+            </div>
         </section>
 
         <section class="carte">
