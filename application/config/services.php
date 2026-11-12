@@ -2,6 +2,11 @@
 
 return [
 
+    // Service public RDAP : date de création des noms de domaine (API externe de la recherche)
+    'rdap' => [
+        'url' => env('RDAP_URL', 'https://rdap.org'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
