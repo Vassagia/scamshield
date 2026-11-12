@@ -190,3 +190,13 @@ C'est le format que Laravel produit par défaut pour les erreurs de validation (
 | A10, A11 | soutien F03/F06 | UC08 | RM11, RM23 | TA17 |
 | A12 | F07 | UC09 | RM09, RM21, RM22, RM24 | TA18 |
 | A13 | F08 | UC10 | RM21 | TA19 |
+
+## Collection Postman
+
+Toutes les routes se testent dans Postman avec la collection `docs/postman/ScamShield.postman_collection.json`. Elle suit le fil d'une démonstration : on recherche un numéro, on se connecte, l'utilisatrice dépose un signalement, le modérateur le valide, et la synthèse publique passe de 0 à 1. Elle montre aussi les refus : une URL mal saisie, un mauvais mot de passe, un dépôt sans être connectée, une décision sans justification, une administratrice sans rôle de modérateur, et un jeton qui ne sert plus après la déconnexion.
+
+Chaque requête porte ses propres tests (onglet Tests) : le code de réponse et le contenu attendu. On la lance en entier avec le Collection Runner. Elle se rejoue sans conflit, car chaque lancement utilise une adresse e-mail et un numéro différents.
+
+Pour qu'elle fonctionne, il faut que l'application soit servie (Apache via Laragon sur `http://scamshield.test`, ou `php artisan serve` en changeant la variable `baseUrl`) et que les données de démonstration soient chargées.
+
+Un piège rencontré en la construisant : dans une adresse, le signe `+` veut dire « espace ». Chercher `+41791234567` dans l'URL envoie en réalité ` 41791234567`, que l'API refuse. Il faut soit écrire le numéro comme on le saisirait (`079 123 45 67`), soit encoder le `+` en `%2B`.
