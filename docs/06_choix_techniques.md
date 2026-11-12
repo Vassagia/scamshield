@@ -104,6 +104,19 @@ J'ai choisi la date de création parce qu'un site d'arnaque est souvent un domai
 - En le testant, j'ai découvert que le registre suisse `.ch` ne publie pas la date de création : pour ces domaines, la page l'indique simplement.
 - Dans les tests automatiques, les réponses de RDAP sont simulées, et tout appel réel à Internet est bloqué : un test ne doit jamais dépendre d'un service extérieur.
 
+## Ressources locales et aide aux victimes
+
+**Tout est dans le projet.** La police de caractères (Atkinson Hyperlegible, sous licence libre SIL OFL, licence jointe dans `public/fonts/OFL.txt`) et les images (le filigrane du bouclier, `public/images/`) sont servies par l'application elle-même, sans passer par Google Fonts ni par un autre site. C'est la bonne pratique vue en première année : le site s'affiche pareil sans connexion Internet, ce qui compte pour une démonstration en classe, et aucune donnée des visiteurs n'est transmise à un tiers.
+
+**J'ai choisi Atkinson Hyperlegible** parce qu'elle a été dessinée pour un institut pour malvoyants, de façon que chaque caractère soit impossible à confondre (le zéro et la lettre O, le chiffre un et le l minuscule). Sur un site où l'on lit des numéros de téléphone et des adresses, chaque caractère compte, et mon public comprend des personnes âgées.
+
+**Aider après la recherche.** Une base de signalements dit si un contact est connu ; elle ne dit pas quoi faire. J'ai donc ajouté deux choses :
+
+- sous chaque résultat, un encadré « Que faire maintenant ? » donne un conseil de prévention adapté au type d'arnaque le plus signalé pour cet élément (faux support, faux policier, hameçonnage…) ;
+- une page « J'ai été victime », accessible à tous depuis le menu, reprend les étapes dans l'ordre où il faut les faire (couper le contact, appeler sa banque, garder les preuves, porter plainte, signaler) avec le 117 en évidence et les adresses officielles utiles.
+
+**Des adresses vérifiées une par une.** Avant de les publier, j'ai contrôlé que chaque adresse répond (le 12 novembre 2026) : police cantonale jurassienne, formulaire d'annonce de l'Office fédéral de la cybersécurité, antiphishing.ch, site de l'office et Prévention Suisse de la Criminalité. Cette vérification a été utile : les anciennes pages de conseils de l'office, encore citées dans ses rapports, n'existent plus depuis son déménagement sur `bacs.admin.ch`. Un site contre les arnaques ne peut pas renvoyer vers des liens morts.
+
 ## Ergonomie : les pages qui demandent un compte
 
 **Le souci de départ.** En testant l'application le 12 novembre 2026, j'ai remarqué qu'en cliquant sur « Signaler » sans être connectée, la page s'affichait une fraction de seconde puis me renvoyait aussitôt vers la connexion. La règle métier était respectée (déposer un signalement demande un compte), mais l'effet ressemblait à un bug, et rien n'expliquait pourquoi on changeait de page.

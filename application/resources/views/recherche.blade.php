@@ -4,7 +4,10 @@
 
 @section('contenu')
     <style>
-        .accueil { padding: 1.5rem 0 2rem; }
+        .accueil { padding: 1.5rem 0 2rem; position: relative; isolation: isolate; }
+        /* Filigrane : le bouclier du logo, très pâle, derrière la question. Image locale (public/images). */
+        .accueil::before { content: ""; position: absolute; z-index: -1; top: -1rem; right: 0; width: min(34vw, 26rem); aspect-ratio: 300 / 340; background: url("/images/filigrane-bouclier.svg") no-repeat center / contain; opacity: .07; pointer-events: none; }
+        @media (max-width: 680px) { .accueil::before { width: 70vw; top: 3rem; right: -12vw; opacity: .05; } }
         .accueil h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); max-width: 18ch; margin-bottom: .6rem; letter-spacing: -.01em; }
         .accueil .chapeau { font-size: 1.2rem; color: var(--discret); max-width: 52ch; margin: 0 0 1.75rem; }
         .barre { display: grid; grid-template-columns: 11rem 1fr auto; background: #fff; border: 2px solid var(--nuit); border-radius: 12px; overflow: hidden; max-width: 46rem; }
@@ -25,6 +28,9 @@
         .categories li { background: var(--brume); border-radius: 6px; padding: .3rem .7rem; font-size: .95rem; }
         .domaine { border-top: 1px solid var(--trait); padding-top: .9rem; margin: 0 0 1rem; color: var(--discret); }
         .domaine.recent { color: #7a4a06; font-weight: 700; }
+        .conseils { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--trait); }
+        .conseils h2 { font-size: 1.1rem; margin: 0 0 .4rem; }
+        .conseils p { margin: 0 0 .45rem; max-width: 62ch; }
         .etapes { max-width: 52rem; margin: 3rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; counter-reset: etape; }
         .etapes li { counter-increment: etape; color: var(--discret); font-size: .98rem; }
         .etapes li::before { content: counter(etape); display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--nuit); color: #fff; font-weight: 700; margin-bottom: .5rem; }
@@ -68,6 +74,11 @@
             </div>
             <p class="domaine" id="r-domaine" hidden></p>
             <p class="prudence" id="r-message"></p>
+            <div class="conseils" id="r-conseils">
+                <h2>Que faire maintenant ?</h2>
+                <p id="r-conseil"></p>
+                <p><a href="/aide">Vous avez déjà répondu, payé ou donné des informations ? Voici quoi faire.</a></p>
+            </div>
             <span id="r-date" hidden></span>
         </section>
 
@@ -138,6 +149,21 @@
         }
     }
 
+    // Conseils de prévention selon le type d'arnaque le plus signalé pour cet élément.
+    const CONSEILS = {
+        HAMECONNAGE: "Ne cliquez sur aucun lien et ne donnez ni mot de passe ni code reçu par SMS. Si vous avez déjà saisi vos identifiants, changez votre mot de passe et prévenez votre banque.",
+        FAUX_COLIS: "Ne payez pas de « frais de livraison » par un lien reçu par SMS ou e-mail. Pour suivre un colis, tapez vous-même l'adresse du site officiel du transporteur.",
+        FAUX_SUPPORT: "Raccrochez : aucun service technique sérieux ne vous appelle pour signaler un virus. N'installez aucun logiciel. Si c'est déjà fait, déconnectez l'ordinateur d'Internet.",
+        FAUSSE_AUTORITE: "La police ne demande jamais d'argent, de bijoux ni de codes bancaires par téléphone. Raccrochez, puis appelez vous-même le 117.",
+        FAUX_PROCHE: "Raccrochez et rappelez votre proche à son numéro habituel avant toute chose. Ne remettez jamais d'argent à une personne que vous ne connaissez pas.",
+        INVESTISSEMENT: "Aucun placement ne garantit des gains élevés et rapides. Ne versez rien de plus, même si on vous promet de récupérer ce que vous avez perdu.",
+        PETITES_ANNONCES: "Ne payez pas d'avance et méfiez-vous d'un lien de paiement envoyé par l'acheteur. Privilégiez la remise en main propre.",
+        SENTIMENTALE: "N'envoyez jamais d'argent à une personne rencontrée uniquement en ligne, quelle que soit l'histoire racontée.",
+        FAUX_GAIN: "On ne gagne pas à un concours auquel on n'a pas participé. Ne payez aucun frais pour toucher un prétendu gain.",
+        EXTORSION: "Ne payez pas et ne répondez pas. Gardez les messages comme preuves et portez plainte à la police.",
+    };
+    const CONSEIL_GENERAL = "Ne donnez ni argent, ni code, ni donnée personnelle à un contact que vous n'avez pas sollicité. En cas de doute, coupez le contact et parlez-en à un proche.";
+
     function afficherSynthese(s) {
         const n = s.nombre_signalements_valides;
         $('r-valeur').textContent = s.element.valeur;
@@ -154,6 +180,8 @@
         }));
         $('r-bloc-categories').hidden = s.categories_principales.length === 0;
         afficherDomaine(s.domaine);
+        const principale = s.categories_principales[0]?.code;
+        $('r-conseil').textContent = CONSEILS[principale] || CONSEIL_GENERAL;
         $('r-message').textContent = s.message;
         // On relance l'animation d'apparition à chaque nouvelle recherche.
         $('resultat').hidden = true;

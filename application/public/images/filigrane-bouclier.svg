@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" fill="none">
+  <!-- Filigrane de la page d'accueil : le bouclier du logo, au trait, à afficher très pâle. -->
+  <path d="M150 12 278 58v98c0 81-54 145-128 172C76 301 22 237 22 156V58L150 12Z" stroke="#14263F" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M150 34 256 72v84c0 67-44 121-106 145C88 277 44 223 44 156V72L150 34Z" stroke="#14263F" stroke-width="3" stroke-linejoin="round" opacity=".6"/>
+  <path d="M150 104v88" stroke="#B86E0B" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="150" cy="232" r="11" fill="#B86E0B"/>
+</svg>
