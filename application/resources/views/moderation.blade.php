@@ -11,7 +11,7 @@
     </section>
 
     <section class="carte" id="bloc-file" hidden style="padding:0;overflow-x:auto">
-        <table>
+        <table class="fiches">
             <thead><tr><th>Élément</th><th>Catégorie</th><th>Date du contact</th><th></th></tr></thead>
             <tbody id="file"></tbody>
         </table>
@@ -36,9 +36,9 @@
         $('bloc-file').hidden = file.length === 0;
         $('file').innerHTML = file.map((s) => `
             <tr>
-                <td class="valeur">${echapper(s.element.valeur)}</td>
-                <td>${echapper(CATEGORIES[s.categorie] || s.categorie)}</td>
-                <td>${dateSuisse(s.date_contact)}</td>
+                <td class="valeur" data-label="Élément">${echapper(s.element.valeur)}</td>
+                <td data-label="Catégorie">${echapper(CATEGORIES[s.categorie] || s.categorie)}</td>
+                <td data-label="Date du contact">${dateSuisse(s.date_contact)}</td>
                 <td><a href="/moderation/${s.id}">Examiner</a></td>
             </tr>`).join('');
     })();
