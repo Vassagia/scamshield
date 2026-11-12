@@ -11,8 +11,8 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Remplit la base avec les données de référence du POC.
-     * Le compte de test fourni par Laravel est retiré : les comptes
-     * de démonstration restent à définir.
+     * Les comptes et signalements de démonstration sont à part,
+     * dans DemoSeeder : php artisan db:seed --class=DemoSeeder
      */
     public function run(): void
     {
