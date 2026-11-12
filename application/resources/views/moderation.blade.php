@@ -39,7 +39,7 @@
                 <td class="valeur">${echapper(s.element.valeur)}</td>
                 <td>${echapper(CATEGORIES[s.categorie] || s.categorie)}</td>
                 <td>${dateSuisse(s.date_contact)}</td>
-                <td><a href="/moderation/${s.id}">Examiner →</a></td>
+                <td><a href="/moderation/${s.id}">Examiner</a></td>
             </tr>`).join('');
     })();
 </script>

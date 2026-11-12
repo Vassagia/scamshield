@@ -3,7 +3,7 @@
 @section('titre', 'Examiner un signalement')
 
 @section('contenu')
-    <p><a href="/moderation">← Retour à la file</a></p>
+    <p><a href="/moderation">Retour à la file des signalements</a></p>
     <h1>Examiner le signalement n° {{ $id }}</h1>
     <div id="message" hidden></div>
 
