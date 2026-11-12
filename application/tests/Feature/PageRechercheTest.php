@@ -14,8 +14,8 @@ class PageRechercheTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('ScamShield.ch')
-            ->assertSee('Rechercher un élément')
-            ->assertSee('/api/reputation', false);
+            ->assertSee('Vérifier un contact suspect')
+            ->assertSee("api('/reputation?'", false);
     }
 
     public function test_la_page_ne_presente_jamais_un_element_comme_sur(): void
