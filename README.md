@@ -83,3 +83,21 @@ php artisan test
 - **Réalisé** : environnement, base de données complète (six entités), données de référence (rôles et catégories), normalisation des éléments, 43 tests automatisés lancés à chaque pull request.
 - **En cours** : authentification, routes de l'API, modération.
 - **À venir** : interface web, collection Postman, données de démonstration, analyse des solutions existantes.
+
+## Données de démonstration
+
+Pour montrer l'application avec des données parlantes, je charge un petit jeu d'exemple : trois comptes, quatre déclarants et une vingtaine de signalements dans tous les statuts. Tout est inventé, aucun numéro ni site n'appartient à quelqu'un.
+
+```text
+php artisan db:seed --class=DemoSeeder
+```
+
+On peut relancer la commande sans créer de doublons. Pour repartir d'une base propre avant une démonstration : `php artisan migrate:fresh --seed` puis la commande ci-dessus.
+
+| Compte | Rôle | Mot de passe |
+|---|---|---|
+| `utilisatrice@demo.ch` | utilisatrice inscrite | `Demo2026!` |
+| `moderateur@demo.ch` | modérateur | `Demo2026!` |
+| `admin@demo.ch` | administratrice, sans le rôle de modérateur | `Demo2026!` |
+
+Quelques recherches à essayer : le téléphone `079 555 01 01` (faux support, trois signalements validés), l'e-mail `securite@banque-alerte-ch.info` (hameçonnage) ou le domaine `invest-crypto-suisse.info` (faux investissement). Le modérateur a lui-même un signalement en attente : il n'apparaît pas dans sa file de modération.
