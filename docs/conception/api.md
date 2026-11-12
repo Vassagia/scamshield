@@ -59,6 +59,8 @@ Sans signalement validé :
 
 La réponse ne contient jamais d'identifiant de signalement, de description, d'identité ou de justification. La recherche ne crée pas d'élément en base.
 
+**Donnée externe (RDAP).** Pour un domaine, une URL ou une adresse e-mail, la réponse contient aussi un champ `domaine` : `{ "nom": "exemple.info", "date_creation": "2026-11-02", "age_jours": 10, "source": "RDAP" }`. La date vient du service public RDAP ; elle vaut `null` si le registre ne la publie pas (c'est le cas du registre suisse `.ch`), si le domaine est inconnu ou si le service ne répond pas. Pour un numéro de téléphone, `domaine` vaut `null`.
+
 ## A02 et A03 — Compte et connexion *(réalisées)*
 
 **A02 — Créer un compte**

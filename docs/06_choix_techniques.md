@@ -92,6 +92,18 @@ La recherche normalise la saisie, contrôle son format, puis calcule la synthès
 
 Le contrôle du format reste volontairement simple : un numéro au format international de 7 à 15 chiffres, une adresse e-mail valide, un nom de domaine avec une extension, une URL complète. Il écarte les fautes de frappe évidentes sans prétendre vérifier que l'élément existe.
 
+## API externe : la date de création du domaine (RDAP)
+
+Pour enrichir la recherche avec une donnée qui ne vient pas de ma base, j'interroge le service public **RDAP**, le successeur de WHOIS : chaque registre de noms de domaine y publie en JSON les informations d'enregistrement. Je passe par `rdap.org`, qui transmet la demande au bon registre. Le service est gratuit et ne demande aucune clé.
+
+J'ai choisi la date de création parce qu'un site d'arnaque est souvent un domaine enregistré quelques jours plus tôt. C'est un fait vérifiable que j'affiche tel quel, sans en tirer de note ni de score, ce qui reste cohérent avec le reste de l'application.
+
+- Le domaine interrogé est le domaine enregistré : celui de l'adresse e-mail, l'hôte de l'URL, en gardant les deux dernières parties (`login.banque.ch` devient `banque.ch`). Cette règle simple ne gère pas les extensions comme `.co.uk` ; je l'assume pour le POC.
+- Je garde chaque réponse en cache pendant une journée, pour ne pas interroger RDAP à chaque recherche. L'absence de date est gardée aussi.
+- Si RDAP ne répond pas, la recherche fonctionne quand même, sans cette information. Une panne extérieure ne doit pas bloquer mon application.
+- En le testant, j'ai découvert que le registre suisse `.ch` ne publie pas la date de création : pour ces domaines, la page l'indique simplement.
+- Dans les tests automatiques, les réponses de RDAP sont simulées, et tout appel réel à Internet est bloqué : un test ne doit jamais dépendre d'un service extérieur.
+
 ## Authentification
 
 J'utilise **Sanctum**, la solution de Laravel présentée dans le cours pour les API. À la connexion, le client reçoit un jeton qu'il présente ensuite dans l'en-tête `Authorization: Bearer` de chaque requête protégée ; à la déconnexion, ce jeton est supprimé. Les routes protégées passent par le middleware `auth:sanctum`.

@@ -30,7 +30,7 @@
             "pm.test('Le numéro est normalisé', () => pm.expect(s.element.valeur).to.eql('+41795550101'));",
             "pm.test('Le faux support a des signalements validés', () => pm.expect(s.nombre_signalements_valides).to.be.at.least(3));",
             "pm.test('La catégorie principale est le faux support', () => pm.expect(s.categories_principales[0].code).to.eql('FAUX_SUPPORT'));",
-            "pm.test('Aucune donnée privée dans la réponse', () => pm.expect(Object.keys(s)).to.have.members(['element', 'nombre_signalements_valides', 'categories_principales', 'dernier_signalement_valide', 'message']));"
+            "pm.test('Aucune donnée privée dans la réponse', () => pm.expect(Object.keys(s)).to.have.members(['element', 'nombre_signalements_valides', 'categories_principales', 'dernier_signalement_valide', 'message', 'domaine']));"
           ] } }]
         },
         {
