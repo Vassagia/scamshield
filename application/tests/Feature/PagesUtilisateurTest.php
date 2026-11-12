@@ -47,4 +47,20 @@ class PagesUtilisateurTest extends TestCase
             $this->get($page)->assertOk()->assertSee('href="/signaler"', false);
         }
     }
+
+    public function test_la_page_signaler_reste_visible_avec_un_bandeau_pour_les_visiteurs(): void
+    {
+        $this->get('/signaler')
+            ->assertOk()
+            ->assertSee('Pour envoyer un signalement, il faut un compte.')
+            ->assertSee('href="/connexion?suite=/signaler"', false)
+            ->assertSee('id="champs"', false);
+    }
+
+    public function test_les_espaces_personnels_renvoient_vers_la_connexion_avant_de_s_afficher(): void
+    {
+        foreach (['/mes-signalements', '/moderation', '/moderation/3'] as $page) {
+            $this->get($page)->assertOk()->assertSee("location.replace('/connexion?suite='", false);
+        }
+    }
 }
