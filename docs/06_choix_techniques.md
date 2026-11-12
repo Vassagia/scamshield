@@ -104,6 +104,35 @@ J'ai choisi la date de création parce qu'un site d'arnaque est souvent un domai
 - En le testant, j'ai découvert que le registre suisse `.ch` ne publie pas la date de création : pour ces domaines, la page l'indique simplement.
 - Dans les tests automatiques, les réponses de RDAP sont simulées, et tout appel réel à Internet est bloqué : un test ne doit jamais dépendre d'un service extérieur.
 
+## Ergonomie : les pages qui demandent un compte
+
+**Le souci de départ.** En testant l'application le 12 novembre 2026, j'ai remarqué qu'en cliquant sur « Signaler » sans être connectée, la page s'affichait une fraction de seconde puis me renvoyait aussitôt vers la connexion. La règle métier était respectée (déposer un signalement demande un compte), mais l'effet ressemblait à un bug, et rien n'expliquait pourquoi on changeait de page.
+
+**La question.** Fallait-il cacher l'onglet « Signaler » aux visiteurs, ou le laisser visible avec une explication ? J'ai cherché ce que recommandent les spécialistes de l'ergonomie et ce que font des services comparables.
+
+- Le Nielsen Norman Group, référence en ergonomie web, déconseille les « murs de connexion » : exiger un compte avant de laisser voir ou faire quoi que ce soit fait fuir les gens, et ne se justifie que rarement [1].
+- La pratique recommandée est la connexion différée : on laisse les personnes utiliser librement le service, et on ne demande la connexion qu'au moment précis où une action en a besoin [2].
+- Signal-Arnaques.com, le service français le plus proche du mien, affiche « Signaler une arnaque » dans son menu principal pour tout le monde [3].
+
+**La décision.** J'ai gardé l'onglet « Signaler » visible pour tout le monde. Un visiteur qui l'ouvre voit le formulaire, ce qui lui montre ce qu'on lui demandera, mais les champs sont grisés et un bandeau en haut explique qu'il faut un compte pour envoyer un signalement, avec deux boutons : se connecter ou créer un compte. Après la connexion, il revient directement sur le formulaire, qui s'active.
+
+**Ce qui ne change pas.** La règle métier reste la même : l'API refuse toujours un dépôt sans compte (réponse 401). Le bandeau sert à expliquer, pas à protéger.
+
+**Ce que j'ai écarté.**
+
+- Cacher l'onglet aux visiteurs : plus simple, mais un nouveau venu ne découvrirait pas qu'il peut signaler, alors que c'est ce qui fait vivre le service.
+- Permettre de signaler sans compte, comme Signal-Arnaques : mon cahier des charges demande un compte, pour que chacun suive ses signalements et pour limiter les abus. Je garde cette règle.
+
+**Les espaces personnels** (« Mes signalements », « Modération ») restent cachés aux visiteurs : ils n'ont de sens qu'une fois connecté. Si quelqu'un y arrive par un lien, il part vers la connexion avant que la page ne s'affiche, donc sans clignotement, puis revient à la page demandée.
+
+Sources :
+
+[1] Nielsen Norman Group, *Login Walls*, https://www.nngroup.com/articles/login-walls/
+
+[2] DZone, *9 ways to make login walls suck less* (connexion différée), https://dzone.com/articles/9-ways-to-make-login-walls-suck-less
+
+[3] Signal-Arnaques.com, menu principal et forum, https://www.signal-arnaques.com
+
 ## Authentification
 
 J'utilise **Sanctum**, la solution de Laravel présentée dans le cours pour les API. À la connexion, le client reçoit un jeton qu'il présente ensuite dans l'en-tête `Authorization: Bearer` de chaque requête protégée ; à la déconnexion, ce jeton est supprimé. Les routes protégées passent par le middleware `auth:sanctum`.
