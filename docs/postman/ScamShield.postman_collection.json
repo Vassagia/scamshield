@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "ScamShield.ch – API",
+    "description": "Les routes de l'API ScamShield.ch, dans l'ordre d'une démonstration : on recherche, on se connecte, on dépose un signalement, un modérateur le valide, et la synthèse publique change.\n\nPréparation : charger les données de démonstration (php artisan db:seed --class=DemoSeeder). Lancer ensuite la collection entière avec le Collection Runner, ou requête par requête avec Send.\n\nLa variable baseUrl vaut http://scamshield.test (Apache, via Laragon). Avec le serveur intégré, la remplacer par http://127.0.0.1:8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://scamshield.test" },
+    { "key": "motDePasseDemo", "value": "Demo2026!" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": { "type": "text/javascript", "exec": [
+        "// Toutes les requêtes demandent une réponse JSON, y compris en cas d'erreur.",
+        "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+      ] }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Recherche publique",
+      "item": [
+        {
+          "name": "A01 Rechercher un numéro signalé",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/reputation?type=TELEPHONE&valeur=079 555 01 01", "host": ["{{baseUrl}}"], "path": ["api", "reputation"], "query": [{ "key": "type", "value": "TELEPHONE" }, { "key": "valeur", "value": "079 555 01 01" }] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La recherche répond 200', () => pm.response.to.have.status(200));",
+            "const s = pm.response.json();",
+            "pm.test('Le numéro est normalisé', () => pm.expect(s.element.valeur).to.eql('+41795550101'));",
+            "pm.test('Le faux support a des signalements validés', () => pm.expect(s.nombre_signalements_valides).to.be.at.least(3));",
+            "pm.test('La catégorie principale est le faux support', () => pm.expect(s.categories_principales[0].code).to.eql('FAUX_SUPPORT'));",
+            "pm.test('Aucune donnée privée dans la réponse', () => pm.expect(Object.keys(s)).to.have.members(['element', 'nombre_signalements_valides', 'categories_principales', 'dernier_signalement_valide', 'message']));"
+          ] } }]
+        },
+        {
+          "name": "A01 Même numéro, écrit autrement",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/reputation?type=TELEPHONE&valeur=0041 79 555 01 01", "host": ["{{baseUrl}}"], "path": ["api", "reputation"], "query": [{ "key": "type", "value": "TELEPHONE" }, { "key": "valeur", "value": "0041 79 555 01 01" }] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('On retrouve le même élément', () => pm.expect(pm.response.json().element.valeur).to.eql('+41795550101'));"
+          ] } }]
+        },
+        {
+          "name": "A01 Élément inconnu",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/reputation?type=EMAIL&valeur=personne@inconnu.ch", "host": ["{{baseUrl}}"], "path": ["api", "reputation"], "query": [{ "key": "type", "value": "EMAIL" }, { "key": "valeur", "value": "personne@inconnu.ch" }] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const s = pm.response.json();",
+            "pm.test('Zéro signalement validé', () => pm.expect(s.nombre_signalements_valides).to.eql(0));",
+            "pm.test('Le message rappelle que ça ne prouve pas l\\'absence de risque', () => pm.expect(s.message).to.include('ne signifie pas'));"
+          ] } }]
+        },
+        {
+          "name": "A01 URL sans http (refusée)",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/reputation?type=URL&valeur=site.ch/login", "host": ["{{baseUrl}}"], "path": ["api", "reputation"], "query": [{ "key": "type", "value": "URL" }, { "key": "valeur", "value": "site.ch/login" }] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La saisie est refusée (422)', () => pm.response.to.have.status(422));",
+            "pm.test('Le message d\\'erreur porte sur la valeur', () => pm.expect(pm.response.json().errors).to.have.property('valeur'));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "2. Compte et connexion",
+      "item": [
+        {
+          "name": "A02 Créer un compte",
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+              "// Une adresse différente à chaque lancement, pour pouvoir rejouer la collection.",
+              "pm.collectionVariables.set('emailNouveau', 'essai.' + Date.now() + '@demo.ch');"
+            ] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Le compte est créé (201)', () => pm.response.to.have.status(201));",
+              "pm.test('Le mot de passe n\\'est pas renvoyé', () => pm.expect(pm.response.json().utilisateur).to.not.have.property('password'));"
+            ] } }
+          ],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Compte d'essai\",\n  \"email\": \"{{emailNouveau}}\",\n  \"password\": \"MotDePasse2026\",\n  \"password_confirmation\": \"MotDePasse2026\"\n}" }, "url": { "raw": "{{baseUrl}}/api/comptes", "host": ["{{baseUrl}}"], "path": ["api", "comptes"] } }
+        },
+        {
+          "name": "A03 Mauvais mot de passe",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"utilisatrice@demo.ch\",\n  \"password\": \"pas-le-bon\"\n}" }, "url": { "raw": "{{baseUrl}}/api/session", "host": ["{{baseUrl}}"], "path": ["api", "session"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La connexion est refusée (401)', () => pm.response.to.have.status(401));",
+            "pm.test('Aucun jeton n\\'est remis', () => pm.expect(pm.response.json()).to.not.have.property('jeton'));"
+          ] } }]
+        },
+        {
+          "name": "A03 Connexion de l'utilisatrice",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"utilisatrice@demo.ch\",\n  \"password\": \"{{motDePasseDemo}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/session", "host": ["{{baseUrl}}"], "path": ["api", "session"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La connexion réussit (200)', () => pm.response.to.have.status(200));",
+            "const r = pm.response.json();",
+            "pm.test('Un jeton est remis', () => pm.expect(r.jeton).to.be.a('string').and.not.empty);",
+            "// On garde le jeton pour les requêtes suivantes.",
+            "pm.collectionVariables.set('jetonUtilisatrice', r.jeton);"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "3. Signalements de l'utilisatrice",
+      "item": [
+        {
+          "name": "A04 Déposer sans être connectée (refusé)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": { "raw": "{{baseUrl}}/api/signalements", "host": ["{{baseUrl}}"], "path": ["api", "signalements"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Sans jeton, l\\'accès est refusé (401)', () => pm.response.to.have.status(401));"
+          ] } }]
+        },
+        {
+          "name": "A04 Déposer un signalement",
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+              "// Un numéro et une date du jour, pour qu'un nouveau lancement ne soit pas « le même incident ».",
+              "const fin = String(Date.now()).slice(-4);",
+              "pm.collectionVariables.set('numeroSignale', '079 555 9' + fin.slice(0, 1) + ' ' + fin.slice(1, 3) + fin.slice(3));",
+              "pm.collectionVariables.set('aujourdhui', new Date().toISOString().slice(0, 10));"
+            ] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Le signalement est créé (201)', () => pm.response.to.have.status(201));",
+              "const r = pm.response.json();",
+              "pm.test('Il est en attente de modération', () => pm.expect(r.statut).to.eql('EN_ATTENTE'));",
+              "pm.collectionVariables.set('signalementId', r.id);",
+              "pm.collectionVariables.set('numeroNormalise', r.element.valeur);"
+            ] } }
+          ],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{jetonUtilisatrice}}" }], "body": { "mode": "raw", "raw": "{\n  \"element\": { \"type\": \"TELEPHONE\", \"valeur\": \"{{numeroSignale}}\" },\n  \"date_contact\": \"{{aujourdhui}}\",\n  \"canal\": \"APPEL\",\n  \"categorie\": \"FAUX_SUPPORT\",\n  \"identite_pretendue\": \"Support informatique\",\n  \"nature_demande\": \"INSTALLATION_LOGICIEL\",\n  \"description\": \"On m'a appelée pour un virus sur mon ordinateur et on m'a demandé d'installer un logiciel de prise en main à distance.\"\n}" }, "url": { "raw": "{{baseUrl}}/api/signalements", "host": ["{{baseUrl}}"], "path": ["api", "signalements"] } }
+        },
+        {
+          "name": "A01 Le signalement en attente ne compte pas encore",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/reputation?type=TELEPHONE&valeur={{numeroSignale}}", "host": ["{{baseUrl}}"], "path": ["api", "reputation"], "query": [{ "key": "type", "value": "TELEPHONE" }, { "key": "valeur", "value": "{{numeroSignale}}" }] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Zéro signalement validé tant qu\\'il n\\'est pas modéré', () => pm.expect(pm.response.json().nombre_signalements_valides).to.eql(0));"
+          ] } }]
+        },
+        {
+          "name": "A05 Mes signalements",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jetonUtilisatrice}}" }], "url": { "raw": "{{baseUrl}}/api/mes-signalements", "host": ["{{baseUrl}}"], "path": ["api", "mes-signalements"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La liste répond 200', () => pm.response.to.have.status(200));",
+            "const ids = pm.response.json().signalements.map(s => s.id);",
+            "pm.test('Le nouveau signalement y figure', () => pm.expect(ids).to.include(Number(pm.collectionVariables.get('signalementId'))));"
+          ] } }]
+        },
+        {
+          "name": "A06 Détail de mon signalement",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jetonUtilisatrice}}" }], "url": { "raw": "{{baseUrl}}/api/mes-signalements/{{signalementId}}", "host": ["{{baseUrl}}"], "path": ["api", "mes-signalements", "{{signalementId}}"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Le détail répond 200', () => pm.response.to.have.status(200));",
+            "pm.test('On retrouve la description saisie', () => pm.expect(pm.response.json().description).to.include('prise en main'));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "4. Modération",
+      "item": [
+        {
+          "name": "A03 Connexion du modérateur",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"moderateur@demo.ch\",\n  \"password\": \"{{motDePasseDemo}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/session", "host": ["{{baseUrl}}"], "path": ["api", "session"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const r = pm.response.json();",
+            "pm.test('Le compte a le rôle de modérateur', () => pm.expect(r.utilisateur.roles).to.include('MODERATEUR'));",
+            "pm.collectionVariables.set('jetonModerateur', r.jeton);"
+          ] } }]
+        },
+        {
+          "name": "A07 File de modération",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jetonModerateur}}" }], "url": { "raw": "{{baseUrl}}/api/moderation/signalements", "host": ["{{baseUrl}}"], "path": ["api", "moderation", "signalements"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La file répond 200', () => pm.response.to.have.status(200));",
+            "const file = pm.response.json().signalements;",
+            "pm.test('Le nouveau signalement attend dans la file', () => pm.expect(file.map(s => s.id)).to.include(Number(pm.collectionVariables.get('signalementId'))));",
+            "pm.test('Le propre signalement du modérateur n\\'y est pas', () => pm.expect(file.map(s => s.element.valeur)).to.not.include('+41795550104'));"
+          ] } }]
+        },
+        {
+          "name": "A08 Examiner le signalement",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jetonModerateur}}" }], "url": { "raw": "{{baseUrl}}/api/moderation/signalements/{{signalementId}}", "host": ["{{baseUrl}}"], "path": ["api", "moderation", "signalements", "{{signalementId}}"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('L\\'examen répond 200', () => pm.response.to.have.status(200));",
+            "pm.test('Aucune décision pour l\\'instant', () => pm.expect(pm.response.json().decisions).to.be.empty);"
+          ] } }]
+        },
+        {
+          "name": "A09 Décider sans justification (refusé)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{jetonModerateur}}" }], "body": { "mode": "raw", "raw": "{\n  \"nouveau_statut\": \"VALIDE\"\n}" }, "url": { "raw": "{{baseUrl}}/api/moderation/signalements/{{signalementId}}/decisions", "host": ["{{baseUrl}}"], "path": ["api", "moderation", "signalements", "{{signalementId}}", "decisions"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Sans justification, la décision est refusée (422)', () => pm.response.to.have.status(422));"
+          ] } }]
+        },
+        {
+          "name": "A09 Valider le signalement",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{jetonModerateur}}" }], "body": { "mode": "raw", "raw": "{\n  \"nouveau_statut\": \"VALIDE\",\n  \"justification\": \"Récit cohérent et typique du faux support technique.\"\n}" }, "url": { "raw": "{{baseUrl}}/api/moderation/signalements/{{signalementId}}/decisions", "host": ["{{baseUrl}}"], "path": ["api", "moderation", "signalements", "{{signalementId}}", "decisions"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La décision est enregistrée (201)', () => pm.response.to.have.status(201));",
+            "pm.test('Le signalement passe de EN_ATTENTE à VALIDE', () => { const d = pm.response.json(); pm.expect(d.ancien_statut).to.eql('EN_ATTENTE'); pm.expect(d.nouveau_statut).to.eql('VALIDE'); });"
+          ] } }]
+        },
+        {
+          "name": "A01 La synthèse a changé",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/reputation?type=TELEPHONE&valeur={{numeroSignale}}", "host": ["{{baseUrl}}"], "path": ["api", "reputation"], "query": [{ "key": "type", "value": "TELEPHONE" }, { "key": "valeur", "value": "{{numeroSignale}}" }] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Le signalement validé compte maintenant', () => pm.expect(pm.response.json().nombre_signalements_valides).to.eql(1));"
+          ] } }]
+        },
+        {
+          "name": "A06 Le modérateur ne voit pas le détail d'un signalement qui n'est pas le sien",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jetonModerateur}}" }], "url": { "raw": "{{baseUrl}}/api/mes-signalements/{{signalementId}}", "host": ["{{baseUrl}}"], "path": ["api", "mes-signalements", "{{signalementId}}"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Le signalement d\\'autrui répond 404', () => pm.response.to.have.status(404));"
+          ] } }]
+        },
+        {
+          "name": "A03 Connexion de l'administratrice",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@demo.ch\",\n  \"password\": \"{{motDePasseDemo}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/session", "host": ["{{baseUrl}}"], "path": ["api", "session"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.collectionVariables.set('jetonAdmin', pm.response.json().jeton);",
+            "pm.test('La connexion réussit (200)', () => pm.response.to.have.status(200));"
+          ] } }]
+        },
+        {
+          "name": "A07 L'administratrice seule ne peut pas modérer",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jetonAdmin}}" }], "url": { "raw": "{{baseUrl}}/api/moderation/signalements", "host": ["{{baseUrl}}"], "path": ["api", "moderation", "signalements"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Sans le rôle de modérateur, l\\'accès est refusé (403)', () => pm.response.to.have.status(403));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "5. Déconnexion",
+      "item": [
+        {
+          "name": "Se déconnecter",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{jetonUtilisatrice}}" }], "url": { "raw": "{{baseUrl}}/api/session", "host": ["{{baseUrl}}"], "path": ["api", "session"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('La déconnexion répond 204', () => pm.response.to.have.status(204));"
+          ] } }]
+        },
+        {
+          "name": "Le jeton ne sert plus",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jetonUtilisatrice}}" }], "url": { "raw": "{{baseUrl}}/api/mes-signalements", "host": ["{{baseUrl}}"], "path": ["api", "mes-signalements"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Après la déconnexion, l\\'accès est refusé (401)', () => pm.response.to.have.status(401));"
+          ] } }]
+        }
+      ]
+    }
+  ]
+}
