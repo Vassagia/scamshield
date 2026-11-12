@@ -10,7 +10,7 @@
     </section>
 
     <section class="carte" id="bloc-liste" hidden style="padding:0;overflow-x:auto">
-        <table>
+        <table class="fiches">
             <thead><tr><th>Élément</th><th>Catégorie</th><th>Date du contact</th><th>Statut</th></tr></thead>
             <tbody id="liste"></tbody>
         </table>
@@ -36,10 +36,10 @@
         $('bloc-liste').hidden = signalements.length === 0;
         $('liste').innerHTML = signalements.map((s) => `
             <tr class="cliquable" data-id="${s.id}">
-                <td class="valeur">${echapper(s.element.valeur)}</td>
-                <td>${echapper(CATEGORIES[s.categorie] || s.categorie)}</td>
-                <td>${dateSuisse(s.date_contact)}</td>
-                <td>${badgeStatut(s.statut)}</td>
+                <td class="valeur" data-label="Élément">${echapper(s.element.valeur)}</td>
+                <td data-label="Catégorie">${echapper(CATEGORIES[s.categorie] || s.categorie)}</td>
+                <td data-label="Date du contact">${dateSuisse(s.date_contact)}</td>
+                <td data-label="Statut">${badgeStatut(s.statut)}</td>
             </tr>`).join('');
         document.querySelectorAll('#liste tr').forEach((ligne) => ligne.addEventListener('click', () => afficherDetail(ligne.dataset.id)));
     }

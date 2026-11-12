@@ -16,14 +16,16 @@
             --rayon: 10px; --mesure: 68ch;
         }
         * { box-sizing: border-box; }
-        html { -webkit-text-size-adjust: 100%; }
-        body { margin: 0; font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; font-size: 1.0625rem; background: var(--brume); color: var(--texte); line-height: 1.55; }
+        /* Le texte grandit un peu avec l'écran, de 16 px sur téléphone à 19 px sur un très grand écran. */
+        html { -webkit-text-size-adjust: 100%; font-size: clamp(16px, 0.55vw + 11px, 19px); }
+        body { min-height: 100vh; display: flex; flex-direction: column; margin: 0; font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; font-size: 1.0625rem; background: var(--brume); color: var(--texte); line-height: 1.55; }
         a { color: var(--ardoise); text-underline-offset: .18em; }
         a:hover { color: var(--nuit); }
         :focus-visible { outline: 3px solid var(--ambre); outline-offset: 2px; border-radius: 4px; }
 
         header { background: var(--nuit); color: #fff; }
-        header .contenu { max-width: 1040px; margin: 0 auto; padding: .85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+        header .contenu, main, footer .contenu { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+        header .contenu { padding: .85rem 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
         a.logo { display: flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.25rem; letter-spacing: .01em; }
         a.logo svg { flex: none; }
         nav { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
@@ -32,7 +34,7 @@
         nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--ambre); border-radius: 0; }
         nav .qui { color: #9fb2c8; font-size: .9rem; padding: .4rem .2rem .4rem .7rem; border-left: 1px solid rgba(255, 255, 255, .2); }
 
-        main { max-width: 1040px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
+        main { flex: 1; padding: 2rem 0 3.5rem; }
         h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem); line-height: 1.2; margin: 0 0 1.25rem; color: var(--nuit); }
         h2 { font-size: 1.25rem; color: var(--nuit); margin: 0 0 .9rem; }
         .carte { background: var(--papier); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
@@ -67,10 +69,28 @@
         .statut.REJETE { background: #eceff2; color: var(--discret); }
         .valeur { font-variant-numeric: tabular-nums; word-break: break-all; font-weight: 700; color: var(--nuit); }
         dl { display: grid; grid-template-columns: 12rem 1fr; gap: .55rem 1rem; margin: 0; } dt { color: var(--discret); } dd { margin: 0; }
-        footer { max-width: 1040px; margin: 0 auto; color: var(--discret); font-size: .88rem; padding: 0 1.25rem 2.5rem; }
+        /* Pied de page : un bandeau collé en bas de la fenêtre, même quand la page est courte. */
+        footer { background: #E3E9F0; border-top: 1px solid var(--trait); color: var(--discret); font-size: .9rem; }
+        footer .contenu { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: 1.4rem 0; }
         footer p { max-width: var(--mesure); margin: 0; }
+        footer .marque { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--nuit); }
         [hidden] { display: none !important; }
-        @media (max-width: 680px) { .grille-2 { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; } dt { margin-top: .4rem; } }
+        @media (max-width: 680px) {
+            .grille-2 { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; } dt { margin-top: .4rem; }
+            header .contenu { padding: .7rem 0 .4rem; }
+            /* Sur téléphone, le menu devient une rangée qu'on fait défiler du doigt. */
+            nav { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -.4rem; }
+            nav a, nav button, nav .qui { white-space: nowrap; }
+            main { padding-top: 1.4rem; }
+            .carte { padding: 1.15rem 1.1rem; }
+            /* Les tableaux deviennent des fiches : chaque cellule affiche son intitulé. */
+            table.fiches thead { display: none; }
+            table.fiches, table.fiches tbody, table.fiches tr, table.fiches td { display: block; width: 100%; }
+            table.fiches tr { padding: .7rem 1rem; border-bottom: 1px solid var(--trait); }
+            table.fiches td { border: none; padding: .2rem 0; display: flex; justify-content: space-between; gap: 1rem; }
+            table.fiches td[data-label]::before { content: attr(data-label); flex: none; width: 7.5rem; text-align: left; color: var(--discret); font-weight: 400; }
+            table.fiches td { text-align: right; overflow-wrap: anywhere; }
+        }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     </style>
 </head>
@@ -101,7 +121,12 @@
     @yield('contenu')
 </main>
 
-<footer><p>ScamShield.ch est un prototype réalisé dans le cadre du cours C732 à l'ESIG. Les signalements publiés ont été vérifiés par un modérateur, mais l'absence de signalement ne garantit jamais qu'un contact est honnête.</p></footer>
+<footer>
+    <div class="contenu">
+        <span class="marque">ScamShield.ch</span>
+        <p>Prototype réalisé dans le cadre du cours C732 à l'ESIG. Les signalements publiés ont été vérifiés par un modérateur, mais l'absence de signalement ne garantit jamais qu'un contact est honnête.</p>
+    </div>
+</footer>
 
 <script>
     // --- Outils communs à toutes les pages ---
