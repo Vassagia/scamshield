@@ -11,3 +11,4 @@ Route::get('/signaler', [PageController::class, 'signaler']);                   
 Route::get('/mes-signalements', [PageController::class, 'mesSignalements']);     // M05
 Route::get('/moderation', [PageController::class, 'moderation']);                // M06
 Route::get('/moderation/{id}', [PageController::class, 'examiner'])->whereNumber('id'); // M07
+Route::view('/roles', 'roles');                                                  // Gestion des rôles (UC08)

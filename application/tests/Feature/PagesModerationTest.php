@@ -38,4 +38,14 @@ class PagesModerationTest extends TestCase
     {
         $this->get('/moderation/abc')->assertNotFound();
     }
+
+    public function test_la_page_des_roles_s_affiche_et_l_onglet_est_reserve_a_l_administration(): void
+    {
+        $this->get('/roles')
+            ->assertOk()
+            ->assertSee('Rôles des comptes')
+            ->assertSee("api('/administration/utilisateurs')", false)
+            ->assertSee("location.replace('/connexion?suite='", false);
+        $this->get('/')->assertSee('href="/roles" data-admin hidden', false);
+    }
 }

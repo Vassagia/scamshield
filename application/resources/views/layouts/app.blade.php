@@ -122,6 +122,7 @@
             <a href="/aide">Aide</a>
             <a href="/mes-signalements" data-connecte hidden>Mes signalements</a>
             <a href="/moderation" data-moderateur hidden>Modération</a>
+            <a href="/roles" data-admin hidden>Rôles</a>
             <a href="/connexion" data-deconnecte>Se connecter</a>
             <span class="qui" data-connecte hidden id="qui"></span>
             <button type="button" data-connecte hidden id="deconnexion">Se déconnecter</button>
@@ -152,6 +153,7 @@
         jeton: () => localStorage.getItem('scamshield.jeton'),
         utilisateur: () => JSON.parse(localStorage.getItem('scamshield.utilisateur') || 'null'),
         estModerateur: () => (session.utilisateur()?.roles || []).includes('MODERATEUR'),
+        estAdmin: () => (session.utilisateur()?.roles || []).includes('ADMINISTRATEUR'),
         ouvrir(jeton, utilisateur) {
             localStorage.setItem('scamshield.jeton', jeton);
             localStorage.setItem('scamshield.utilisateur', JSON.stringify(utilisateur));
@@ -209,6 +211,7 @@
         document.querySelectorAll('[data-connecte]').forEach((e) => e.hidden = !connecte);
         document.querySelectorAll('[data-deconnecte]').forEach((e) => e.hidden = connecte);
         document.querySelectorAll('[data-moderateur]').forEach((e) => e.hidden = !session.estModerateur());
+        document.querySelectorAll('[data-admin]').forEach((e) => e.hidden = !session.estAdmin());
         if (connecte) $('qui').textContent = session.utilisateur()?.name || '';
         document.querySelectorAll('nav a').forEach((lien) => { if (lien.getAttribute('href') === location.pathname) lien.setAttribute('aria-current', 'page'); });
         $('deconnexion').addEventListener('click', async () => {
