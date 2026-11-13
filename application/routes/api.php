@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdministrationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ModerationController;
 use App\Http\Controllers\Api\ReputationController;
@@ -32,5 +33,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/moderation/signalements/{id}', [ModerationController::class, 'examiner'])            // A08
         ->whereNumber('id');
     Route::post('/moderation/signalements/{id}/decisions', [ModerationController::class, 'decider'])  // A09
+        ->whereNumber('id');
+
+    // Gestion des rôles (UC08) : rôle d'administrateur contrôlé dans le contrôleur
+    Route::get('/administration/utilisateurs', [AdministrationController::class, 'lister']);                  // A10
+    Route::patch('/administration/utilisateurs/{id}/roles', [AdministrationController::class, 'modifierRoles']) // A11
         ->whereNumber('id');
 });
