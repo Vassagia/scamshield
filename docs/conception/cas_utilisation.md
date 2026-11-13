@@ -114,7 +114,9 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Erreurs :** signalement personnel, justification absente ou rôle insuffisant : refusé.
 - **Règles :** RM06–RM11, RM13, RM15, RM22, RM24 · **Routes :** A07–A09 · **Tests :** TA12–TA16, TA20, TA22.
 
-## UC08 — Gérer les rôles
+## UC08 — Gérer les rôles *(réalisé)*
+
+Réalisé par les routes A10 et A11 et la page « Rôles », visible seulement pour un compte qui a le rôle d'administrateur.
 
 - **Acteur :** administrateur.
 - **Scénario :**

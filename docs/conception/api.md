@@ -2,7 +2,7 @@
 
 L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne la ressource et le verbe HTTP l'opération. Les routes protégées demandent d'être connecté et, pour la modération, d'avoir le rôle de modérateur.
 
-**État :** les routes du POC, A01 à A09, sont réalisées et testées. Ce document sert de documentation des routes, avec la collection Postman.
+**État :** les routes du POC sont réalisées et testées : A01 à A09, puis A10 et A11 pour la gestion des rôles. L'historique prévu en A12 est intégré à l'examen d'un signalement (A08), qui renvoie toutes les décisions prises. Ce document sert de documentation des routes, avec la collection Postman.
 
 ## Les routes du POC
 
@@ -171,8 +171,8 @@ C'est le format que Laravel produit par défaut pour les erreurs de validation (
 
 | Réf. | Verbe et URI | Pour |
 |---|---|---|
-| A10 | `GET /api/administration/utilisateurs` | Lister les comptes (administrateur) |
-| A11 | `PATCH /api/administration/utilisateurs/{id}/roles` | Attribuer ou retirer des rôles (administrateur) |
+| A10 | `GET /api/administration/utilisateurs` | Lister les comptes (administrateur) *(réalisée)* |
+| A11 | `PATCH /api/administration/utilisateurs/{id}/roles` | Attribuer ou retirer des rôles (administrateur) *(réalisée)* |
 | A12 | `GET /api/signalements/{id}/historique-moderation` | Historique des décisions (souhaitable ; modérateur, jamais public) |
 | A13 | `POST /api/signalements/{id}/contestations` | Contester une décision (futur) |
 
@@ -193,9 +193,13 @@ C'est le format que Laravel produit par défaut pour les erreurs de validation (
 | A12 | F07 | UC09 | RM09, RM21, RM22, RM24 | TA18 |
 | A13 | F08 | UC10 | RM21 | TA19 |
 
+## A10 et A11 — Gérer les rôles *(réalisées)*
+
+`GET /api/administration/utilisateurs` renvoie tous les comptes, triés par nom, avec leurs rôles et sans mot de passe. `PATCH /api/administration/utilisateurs/{id}/roles` reçoit la liste complète des rôles du compte, par exemple `{ "roles": ["MODERATEUR"] }` ; une liste vide retire tous les rôles. Les deux routes exigent le rôle d'administrateur, sinon `403` : le rôle de modérateur ne suffit pas. Un administrateur peut se donner le rôle de modérateur (le cumul est autorisé), mais il ne peut pas retirer son propre rôle d'administrateur (`422`), pour qu'il reste toujours quelqu'un capable de gérer les rôles. Un rôle inconnu renvoie `422`, un compte inconnu `404`.
+
 ## Collection Postman
 
-Toutes les routes se testent dans Postman avec la collection `docs/postman/ScamShield.postman_collection.json`. Elle suit le fil d'une démonstration : on recherche un numéro, on se connecte, l'utilisatrice dépose un signalement, le modérateur le valide, et la synthèse publique passe de 0 à 1. Elle montre aussi les refus : une URL mal saisie, un mauvais mot de passe, un dépôt sans être connectée, une décision sans justification, une administratrice sans rôle de modérateur, et un jeton qui ne sert plus après la déconnexion.
+Toutes les routes se testent dans Postman (28 requêtes, 44 vérifications) avec la collection `docs/postman/ScamShield.postman_collection.json`. Elle suit le fil d'une démonstration : on recherche un numéro, on se connecte, l'utilisatrice dépose un signalement, le modérateur le valide, et la synthèse publique passe de 0 à 1. Elle montre aussi les refus : une URL mal saisie, un mauvais mot de passe, un dépôt sans être connectée, une décision sans justification, une administratrice sans rôle de modérateur, et un jeton qui ne sert plus après la déconnexion.
 
 Chaque requête porte ses propres tests (onglet Tests) : le code de réponse et le contenu attendu. On la lance en entier avec le Collection Runner. Elle se rejoue sans conflit, car chaque lancement utilise une adresse e-mail et un numéro différents.
 
