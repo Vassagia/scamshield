@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mes-signalements"
+method: GET
+headers:
+  Authorization: Bearer {{jetonUtilisatrice}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('La liste répond 200', () => pm.response.to.have.status(200));
+      const ids = pm.response.json().signalements.map(s => s.id);
+      pm.test('Le nouveau signalement y figure', () => pm.expect(ids).to.include(Number(pm.collectionVariables.get('signalementId'))));
+    language: text/javascript
+order: 4000

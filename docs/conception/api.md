@@ -18,6 +18,8 @@ L'API échange du JSON. Les routes suivent les conventions REST : l'URI désigne
 | A07 | `GET /api/moderation/signalements` | Modérateur | File des signalements en attente, sans les miens | 200 · 401 · 403 |
 | A08 | `GET /api/moderation/signalements/{id}` | Modérateur, pas l'auteur | Détail d'un signalement à examiner | 200 · 401 · 403 · 404 |
 | A09 | `POST /api/moderation/signalements/{id}/decisions` | Modérateur, pas l'auteur | Enregistre une décision | 201 · 401 · 403 · 404 · 422 |
+| A10 | `GET /api/administration/utilisateurs` | Administrateur | Liste les comptes et leurs rôles | 200 · 401 · 403 |
+| A11 | `PATCH /api/administration/utilisateurs/{id}/roles` | Administrateur | Attribue ou retire des rôles | 200 · 401 · 403 · 404 · 422 |
 
 Il n'existe **aucune route publique** qui renvoie des signalements individuels.
 
@@ -171,9 +173,7 @@ C'est le format que Laravel produit par défaut pour les erreurs de validation (
 
 | Réf. | Verbe et URI | Pour |
 |---|---|---|
-| A10 | `GET /api/administration/utilisateurs` | Lister les comptes (administrateur) *(réalisée)* |
-| A11 | `PATCH /api/administration/utilisateurs/{id}/roles` | Attribuer ou retirer des rôles (administrateur) *(réalisée)* |
-| A12 | `GET /api/signalements/{id}/historique-moderation` | Historique des décisions (souhaitable ; modérateur, jamais public) |
+| A12 | `GET /api/signalements/{id}/historique-moderation` | Historique des décisions : finalement intégré à A08, qui renvoie toutes les décisions |
 | A13 | `POST /api/signalements/{id}/contestations` | Contester une décision (futur) |
 
 ## Correspondances
@@ -199,7 +199,7 @@ C'est le format que Laravel produit par défaut pour les erreurs de validation (
 
 ## Collection Postman
 
-Toutes les routes se testent dans Postman (28 requêtes, 44 vérifications) avec la collection `docs/postman/ScamShield.postman_collection.json`. Elle suit le fil d'une démonstration : on recherche un numéro, on se connecte, l'utilisatrice dépose un signalement, le modérateur le valide, et la synthèse publique passe de 0 à 1. Elle montre aussi les refus : une URL mal saisie, un mauvais mot de passe, un dépôt sans être connectée, une décision sans justification, une administratrice sans rôle de modérateur, et un jeton qui ne sert plus après la déconnexion.
+Toutes les routes se testent dans Postman (28 requêtes, 49 vérifications) avec la collection `docs/postman/ScamShield.postman_collection.json`. Elle suit le fil d'une démonstration : on recherche un numéro, on se connecte, l'utilisatrice dépose un signalement, le modérateur le valide, et la synthèse publique passe de 0 à 1. Elle montre aussi les refus : une URL mal saisie, un mauvais mot de passe, un dépôt sans être connectée, une décision sans justification, une administratrice sans rôle de modérateur, et un jeton qui ne sert plus après la déconnexion.
 
 Chaque requête porte ses propres tests (onglet Tests) : le code de réponse et le contenu attendu. On la lance en entier avec le Collection Runner. Elle se rejoue sans conflit, car chaque lancement utilise une adresse e-mail et un numéro différents.
 

@@ -1,0 +1,16 @@
+$kind: collection
+description: |-
+  Les routes de l'API ScamShield.ch, dans l'ordre d'une démonstration : on recherche, on se connecte, on dépose un signalement, un modérateur le valide, et la synthèse publique change.
+
+  Préparation : charger les données de démonstration (php artisan db:seed --class=DemoSeeder). Lancer ensuite la collection entière avec le Collection Runner, ou requête par requête avec Send.
+
+  La variable baseUrl vaut http://scamshield.test (Apache, via Laragon). Avec le serveur intégré, la remplacer par http://127.0.0.1:8000.
+variables:
+  baseUrl: http://scamshield.test
+  motDePasseDemo: Demo2026!
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // Toutes les requêtes demandent une réponse JSON, y compris en cas d'erreur.
+      pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });
+    language: text/javascript

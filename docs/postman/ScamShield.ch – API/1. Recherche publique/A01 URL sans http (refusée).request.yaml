@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reputation?type=URL&valeur=site.ch/login"
+method: GET
+queryParams:
+  type: URL
+  valeur: site.ch/login
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('La saisie est refusée (422)', () => pm.response.to.have.status(422));
+      pm.test('Le message d\'erreur porte sur la valeur', () => pm.expect(pm.response.json().errors).to.have.property('valeur'));
+    language: text/javascript
+order: 4000

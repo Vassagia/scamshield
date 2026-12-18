@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/moderation/signalements/{{signalementId}}"
+method: GET
+headers:
+  Authorization: Bearer {{jetonModerateur}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('L\'examen répond 200', () => pm.response.to.have.status(200));
+      pm.test('Aucune décision pour l\'instant', () => pm.expect(pm.response.json().decisions).to.be.empty);
+    language: text/javascript
+order: 3000

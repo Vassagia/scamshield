@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/session"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "moderateur@demo.ch",
+      "password": "{{motDePasseDemo}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const r = pm.response.json();
+      pm.test('Le compte a le rôle de modérateur', () => pm.expect(r.utilisateur.roles).to.include('MODERATEUR'));
+      pm.collectionVariables.set('jetonModerateur', r.jeton);
+    language: text/javascript
+order: 1000

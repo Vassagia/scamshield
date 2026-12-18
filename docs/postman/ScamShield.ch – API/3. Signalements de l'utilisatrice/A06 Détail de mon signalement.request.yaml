@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mes-signalements/{{signalementId}}"
+method: GET
+headers:
+  Authorization: Bearer {{jetonUtilisatrice}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Le détail répond 200', () => pm.response.to.have.status(200));
+      pm.test('On retrouve la description saisie', () => pm.expect(pm.response.json().description).to.include('prise en main'));
+    language: text/javascript
+order: 5000

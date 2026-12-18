@@ -1,0 +1,6 @@
+name: scamshield tst
+values:
+  - key: baseUrl
+    value: ''
+  - key: motDePasseDemo
+    value: ''

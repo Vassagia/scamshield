@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reputation?type=TELEPHONE&valeur={{numeroSignale}}"
+method: GET
+queryParams:
+  type: TELEPHONE
+  valeur: "{{numeroSignale}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Le signalement validé compte maintenant', () => pm.expect(pm.response.json().nombre_signalements_valides).to.eql(1));
+    language: text/javascript
+order: 6000

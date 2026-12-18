@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/moderation/signalements/{{signalementId}}/decisions"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{jetonModerateur}}
+body:
+  type: text
+  content: |-
+    {
+      "nouveau_statut": "VALIDE",
+      "justification": "Récit cohérent et typique du faux support technique."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('La décision est enregistrée (201)', () => pm.response.to.have.status(201));
+      pm.test('Le signalement passe de EN_ATTENTE à VALIDE', () => { const d = pm.response.json(); pm.expect(d.ancien_statut).to.eql('EN_ATTENTE'); pm.expect(d.nouveau_statut).to.eql('VALIDE'); });
+    language: text/javascript
+order: 5000

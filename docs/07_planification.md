@@ -52,7 +52,7 @@ Les jalons suivent le calendrier du cours :
 | J1 | 17.09.2026 | Cahier des charges remis |
 | J2 | 19.11.2026 (S12) | Démonstration technique au prof : pages, API externe, Postman, rapport de tests, documentation des routes et dossier technique prêts |
 | J3 | 26.11.2026 (S13) | Analyse des offres concurrentes et synthèse SWOT |
-| J4 | 17.12.2026 (S14) | Présentation de 15 minutes ; dépôt des sources zippées, du cahier des charges et du dossier technique (23h59 par défaut ) |
+| J4 | 17.12.2026 (S14) | Présentation de 10 minutes ; dépôt des sources zippées, du cahier des charges et du dossier technique le 18.12.2026 à 23h59 |
 
 Dans le dépôt, chaque séance correspond à un *milestone* qui regroupe ses issues.
 
