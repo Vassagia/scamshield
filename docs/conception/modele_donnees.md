@@ -22,11 +22,11 @@ users ──< signalements >── elements
 Le diagramme de classes UML est modélisé dans Astah : `docs/conception/ScamShield_CH_Modele_Classes_v1.0.asta` (image dans `livrables/`). Il reprend les six entités avec leurs attributs, les quatre énumérations (statut, type d'élément, canal, nature de la demande) et les six associations avec leurs multiplicités et le nom des rôles, tels qu'ils sont codés dans les modèles Laravel.
 ## Les tables
 
-### `users` — Utilisateur
+### `users` : Utilisateur
 
 C'est la table fournie par Laravel : `id`, `name`, `email` (unique), `password` (chiffré), dates. Je l'adapterai quand les données demandées à l'inscription seront fixées.
 
-### `roles` — Rôle
+### `roles` : Rôle
 
 | Colonne | Type | Remarque |
 |---|---|---|
@@ -36,7 +36,7 @@ C'est la table fournie par Laravel : `id`, `name`, `email` (unique), `password` 
 | `description` | texte, facultatif | |
 | `created_at`, `updated_at` | date et heure | |
 
-### `role_user` — Attribution des rôles
+### `role_user` : Attribution des rôles
 
 | Colonne | Type | Remarque |
 |---|---|---|
@@ -46,7 +46,7 @@ C'est la table fournie par Laravel : `id`, `name`, `email` (unique), `password` 
 
 Clé primaire sur le couple (`user_id`, `role_id`) : un même rôle ne peut pas être attribué deux fois à la même personne.
 
-### `elements` — Élément
+### `elements` : Élément
 
 | Colonne | Type | Remarque |
 |---|---|---|
@@ -57,7 +57,7 @@ Clé primaire sur le couple (`user_id`, `role_id`) : un même rôle ne peut pas 
 
 Le couple (`type`, `valeur_normalisee`) est unique : chaque élément n'existe qu'une fois.
 
-### `categories` — Catégorie
+### `categories` : Catégorie
 
 | Colonne | Type | Remarque |
 |---|---|---|
@@ -69,7 +69,7 @@ Le couple (`type`, `valeur_normalisee`) est unique : chaque élément n'existe q
 
 Les onze catégories sont insérées par un seeder.
 
-### `signalements` — Signalement
+### `signalements` : Signalement
 
 | Colonne | Type | Remarque |
 |---|---|---|
@@ -89,7 +89,7 @@ Les onze catégories sont insérées par un seeder.
 - **Suppression bloquée** : impossible de supprimer un utilisateur, un élément ou une catégorie auquel un signalement est rattaché.
 - **Index** sur (`element_id`, `statut`), pour la recherche publique.
 
-### `decisions_moderation` — Décision de modération
+### `decisions_moderation` : Décision de modération
 
 | Colonne | Type | Remarque |
 |---|---|---|

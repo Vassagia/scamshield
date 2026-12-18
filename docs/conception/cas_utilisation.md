@@ -21,7 +21,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 
 ---
 
-## UC01 — Rechercher un élément
+## UC01 : Rechercher un élément
 
 - **Acteur :** visiteur (ou toute personne, connectée ou non).
 - **Déclencheur :** la personne veut vérifier un contact suspect.
@@ -36,7 +36,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Après :** la synthèse est affichée ; la recherche ne crée aucune donnée.
 - **Règles :** RM03, RM07, RM14, RM16, RM25 · **Route :** A01 · **Tests :** TA01–TA03.
 
-## UC02 — Consulter la synthèse
+## UC02 : Consulter la synthèse
 
 - **Acteur :** visiteur.
 - **Déclencheur :** le résultat de la recherche.
@@ -49,7 +49,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Erreur :** si la réponse n'arrive pas, on n'affiche pas « zéro », comme si on savait qu'il n'y avait rien.
 - **Règles :** RM07, RM14–RM16, RM21 · **Route :** A01 · **Tests :** TA02, TA03.
 
-## UC03 — Créer un compte
+## UC03 : Créer un compte
 
 - **Acteur :** visiteur.
 - **Déclencheur :** la personne veut signaler.
@@ -60,7 +60,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Erreurs :** données invalides ou compte déjà existant : la création est refusée avec un message clair.
 - **Règles :** RM04 · **Route :** A02 · **Test :** TA04.
 
-## UC04 — Se connecter
+## UC04 : Se connecter
 
 - **Acteur :** personne ayant un compte.
 - **Scénario :**
@@ -70,7 +70,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Erreur :** identifiants incorrects : accès refusé.
 - **Règles :** RM04, RM11 · **Route :** A03 · **Tests :** TA05, TA17.
 
-## UC05 — Déposer un signalement
+## UC05 : Déposer un signalement
 
 - **Acteur :** utilisateur inscrit et connecté.
 - **Scénario :**
@@ -85,7 +85,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Après :** le signalement est lié au déclarant et à l'élément ; il ne compte pas dans la synthèse.
 - **Règles :** RM01, RM02, RM04, RM05, RM13, RM19, RM25 · **Route :** A04 · **Tests :** TA06–TA08, TA21.
 
-## UC06 — Consulter ses signalements
+## UC06 : Consulter ses signalements
 
 - **Acteur :** utilisateur connecté.
 - **Scénario :**
@@ -97,7 +97,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Remarque :** un modérateur ou un administrateur suit ses propres signalements de la même façon. Ça ne lui donne pas le droit de les modérer.
 - **Règles :** RM12, RM21 · **Routes :** A05, A06 · **Tests :** TA09–TA11.
 
-## UC07 — Modérer un signalement
+## UC07 : Modérer un signalement
 
 - **Acteur :** modérateur.
 - **Avant :** il est connecté, il a le rôle de modérateur, et le signalement n'est pas le sien.
@@ -114,7 +114,7 @@ Les diagrammes et les descriptions textuelles des cas principaux sont rassemblé
 - **Erreurs :** signalement personnel, justification absente ou rôle insuffisant : refusé.
 - **Règles :** RM06–RM11, RM13, RM15, RM22, RM24 · **Routes :** A07–A09 · **Tests :** TA12–TA16, TA20, TA22.
 
-## UC08 — Gérer les rôles *(réalisé)*
+## UC08 : Gérer les rôles *(réalisé)*
 
 Réalisé par les routes A10 et A11 et la page « Rôles », visible seulement pour un compte qui a le rôle d'administrateur.
 
@@ -128,7 +128,7 @@ Réalisé par les routes A10 et A11 et la page « Rôles », visible seulement p
 - **Erreurs :** compte inexistant ou droit insuffisant : refusé.
 - **Règles :** RM11, RM23 · **Routes :** A10, A11 · **Test :** TA17.
 
-## UC09 — Consulter l'historique de modération *(souhaitable)*
+## UC09 : Consulter l'historique de modération *(souhaitable)*
 
 - **Acteur :** modérateur.
 - **Scénario :**
@@ -139,7 +139,7 @@ Réalisé par les routes A10 et A11 et la page « Rôles », visible seulement p
 - **Erreur :** accès public ou non autorisé : refusé.
 - **Règles :** RM09, RM21, RM22, RM24 · **Route :** A12 · **Test :** TA18.
 
-## UC10 — Contester une décision *(évolution future)*
+## UC10 : Contester une décision *(évolution future)*
 
 Une personne concernée exposerait le motif de son désaccord, et une personne habilitée instruirait la demande avant de motiver une réponse. Il faudrait d'abord définir qui peut contester, comment désigner un signalement qui n'est pas public et ce qu'entraîne une contestation acceptée. Rien de cela n'est réalisé dans le POC.
 

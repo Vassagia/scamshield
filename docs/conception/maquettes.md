@@ -16,7 +16,7 @@ Les maquettes graphiques (fils de fer) sont dans Figma : **[ScamShield.ch — Ma
 
 ## Écrans prioritaires
 
-### M01/M02 — Recherche et synthèse *(réalisée)*
+### M01/M02 : Recherche et synthèse *(réalisée)*
 
 Une seule page, avec deux états. Elle est réalisée dans `resources/views/recherche.blade.php` et s'affiche à l'adresse `/` ; elle interroge l'API `A01` en JavaScript, sans recharger la page.
 
@@ -26,13 +26,13 @@ Une seule page, avec deux états. Elle est réalisée dans `resources/views/rech
 - **Erreurs** : format invalide (avec ce qu'il faut corriger) ; service indisponible, affiché différemment d'un résultat vide.
 - **Accès** : public. Fonctionnalités F01, F02 · UC01, UC02.
 
-### M03 — Inscription et connexion
+### M03 : Inscription et connexion
 
 - Deux formulaires sur la même page, ou deux onglets.
 - **Erreurs** : champ manquant ou invalide, compte déjà existant, identifiants incorrects.
 - **Accès** : public. F03 · UC03, UC04.
 
-### M04 — Formulaire de signalement
+### M04 : Formulaire de signalement
 
 - Tous les champs du formulaire, avec une courte aide sous chacun. Pour la nature de la demande, l'aide rappelle de choisir **ce que l'interlocuteur cherchait à obtenir au final**.
 - L'identité prétendue est indiquée comme facultative.
@@ -41,20 +41,20 @@ Une seule page, avec deux états. Elle est réalisée dans `resources/views/rech
 - **Erreurs** : affichées à côté du champ concerné. Le même incident déjà signalé est expliqué clairement.
 - **Accès** : connecté. F04 · UC05.
 
-### M05 — Mes signalements
+### M05 : Mes signalements
 
 - La liste de mes signalements : élément, date du contact, statut.
 - En cliquant, le détail de ce que j'ai déclaré.
 - **Aucun signalement** : un message et un lien vers le formulaire.
 - **Accès** : connecté, uniquement mes propres signalements. F05 · UC06.
 
-### M06 — File de modération
+### M06 : File de modération
 
 - La liste des signalements en attente, sans les miens.
 - **File vide** : « Aucun signalement à traiter. »
 - **Accès** : modérateur. F06 · UC07.
 
-### M07 — Examen et décision
+### M07 : Examen et décision
 
 - Le signalement complet, les critères de modération sous forme de liste de contrôle et les décisions éventuelles déjà prises.
 - Deux boutons, « Valider » et « Rejeter », et un champ de justification obligatoire.
@@ -63,5 +63,5 @@ Une seule page, avec deux états. Elle est réalisée dans `resources/views/rech
 
 ## Écrans pour plus tard
 
-- **M08 — Administration des comptes et des rôles** (UC08). Dans le POC, les comptes de démonstration et leurs rôles peuvent être préparés sans cet écran.
-- **M09 — Contestation** (UC10).
+- **M08 : Administration des comptes et des rôles** (UC08). Dans le POC, les comptes de démonstration et leurs rôles peuvent être préparés sans cet écran.
+- **M09 : Contestation** (UC10).

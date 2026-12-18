@@ -1,4 +1,4 @@
-# ScamShield.ch — application
+# ScamShield.ch : application
 
 Application Laravel du projet ScamShield.ch : API REST, base de données et tests.
 
