@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reputation?type=EMAIL&valeur=personne@inconnu.ch"
+method: GET
+queryParams:
+  type: EMAIL
+  valeur: personne@inconnu.ch
+scripts:
+  - type: afterResponse
+    code: |-
+      const s = pm.response.json();
+      pm.test('Zéro signalement validé', () => pm.expect(s.nombre_signalements_valides).to.eql(0));
+      pm.test('Le message rappelle que ça ne prouve pas l\'absence de risque', () => pm.expect(s.message).to.include('ne signifie pas'));
+    language: text/javascript
+order: 3000

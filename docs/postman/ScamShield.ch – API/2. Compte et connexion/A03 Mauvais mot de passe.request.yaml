@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/session"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "utilisatrice@demo.ch",
+      "password": "pas-le-bon"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('La connexion est refusée (401)', () => pm.response.to.have.status(401));
+      pm.test('Aucun jeton n\'est remis', () => pm.expect(pm.response.json()).to.not.have.property('jeton'));
+    language: text/javascript
+order: 2000

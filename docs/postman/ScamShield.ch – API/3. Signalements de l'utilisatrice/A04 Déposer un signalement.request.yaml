@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/api/signalements"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{jetonUtilisatrice}}
+body:
+  type: text
+  content: |-
+    {
+      "element": { "type": "TELEPHONE", "valeur": "{{numeroSignale}}" },
+      "date_contact": "{{aujourdhui}}",
+      "canal": "APPEL",
+      "categorie": "FAUX_SUPPORT",
+      "identite_pretendue": "Support informatique",
+      "nature_demande": "INSTALLATION_LOGICIEL",
+      "description": "On m'a appelée pour un virus sur mon ordinateur et on m'a demandé d'installer un logiciel de prise en main à distance."
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Un numéro et une date du jour, pour qu'un nouveau lancement ne soit pas « le même incident ».
+      const fin = String(Date.now()).slice(-4);
+      pm.collectionVariables.set('numeroSignale', '079 555 9' + fin.slice(0, 1) + ' ' + fin.slice(1, 3) + fin.slice(3));
+      pm.collectionVariables.set('aujourdhui', new Date().toISOString().slice(0, 10));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Le signalement est créé (201)', () => pm.response.to.have.status(201));
+      const r = pm.response.json();
+      pm.test('Il est en attente de modération', () => pm.expect(r.statut).to.eql('EN_ATTENTE'));
+      pm.collectionVariables.set('signalementId', r.id);
+      pm.collectionVariables.set('numeroNormalise', r.element.valeur);
+    language: text/javascript
+order: 2000

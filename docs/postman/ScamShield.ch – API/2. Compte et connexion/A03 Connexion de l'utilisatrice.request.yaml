@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/session"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "utilisatrice@demo.ch",
+      "password": "{{motDePasseDemo}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('La connexion réussit (200)', () => pm.response.to.have.status(200));
+      const r = pm.response.json();
+      pm.test('Un jeton est remis', () => pm.expect(r.jeton).to.be.a('string').and.not.empty);
+      // On garde le jeton pour les requêtes suivantes.
+      pm.collectionVariables.set('jetonUtilisatrice', r.jeton);
+    language: text/javascript
+order: 3000

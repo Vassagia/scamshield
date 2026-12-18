@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reputation?type=TELEPHONE&valeur=0041 79 555 01 01"
+method: GET
+queryParams:
+  type: TELEPHONE
+  valeur: 0041 79 555 01 01
+scripts:
+  - type: afterResponse
+    code: pm.test('On retrouve le même élément', () => pm.expect(pm.response.json().element.valeur).to.eql('+41795550101'));
+    language: text/javascript
+order: 2000

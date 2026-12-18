@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mes-signalements"
+method: GET
+headers:
+  Authorization: Bearer {{jetonUtilisatrice}}
+scripts:
+  - type: afterResponse
+    code: pm.test('Après la déconnexion, l\'accès est refusé (401)', () => pm.response.to.have.status(401));
+    language: text/javascript
+order: 2000

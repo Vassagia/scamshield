@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/session"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "admin@demo.ch",
+      "password": "{{motDePasseDemo}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.collectionVariables.set('jetonAdmin', pm.response.json().jeton);
+      pm.test('La connexion réussit (200)', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 8000

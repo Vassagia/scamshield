@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/moderation/signalements"
+method: GET
+headers:
+  Authorization: Bearer {{jetonModerateur}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('La file répond 200', () => pm.response.to.have.status(200));
+      const file = pm.response.json().signalements;
+      pm.test('Le nouveau signalement attend dans la file', () => pm.expect(file.map(s => s.id)).to.include(Number(pm.collectionVariables.get('signalementId'))));
+      pm.test('Le propre signalement du modérateur n\'y est pas', () => pm.expect(file.map(s => s.element.valeur)).to.not.include('+41795550104'));
+    language: text/javascript
+order: 2000

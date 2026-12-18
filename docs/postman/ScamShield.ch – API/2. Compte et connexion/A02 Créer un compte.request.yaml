@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/comptes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Compte d'essai",
+      "email": "{{emailNouveau}}",
+      "password": "MotDePasse2026",
+      "password_confirmation": "MotDePasse2026"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Une adresse différente à chaque lancement, pour pouvoir rejouer la collection.
+      pm.collectionVariables.set('emailNouveau', 'essai.' + Date.now() + '@demo.ch');
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Le compte est créé (201)', () => pm.response.to.have.status(201));
+      pm.test('Le mot de passe n\'est pas renvoyé', () => pm.expect(pm.response.json().utilisateur).to.not.have.property('password'));
+    language: text/javascript
+order: 1000
