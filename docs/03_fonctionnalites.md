@@ -15,7 +15,7 @@ Les fonctionnalités sont regroupées en quatre catégories :
 
 ---
 
-## F01 — Rechercher un élément
+## F01 : Rechercher un élément
 
 **À quoi ça sert.** Savoir en une seule recherche ce qu'on sait d'un numéro, d'une adresse e-mail, d'un domaine ou d'une URL.
 
@@ -37,7 +37,7 @@ L'élément est normalisé avant la recherche : `079 123 45 67`, `0041 79 123 45
 
 ---
 
-## F02 — Consulter la synthèse
+## F02 : Consulter la synthèse
 
 **À quoi ça sert.** Rendre l'information compréhensible sans exposer les personnes qui ont signalé.
 
@@ -60,7 +60,7 @@ Seuls les signalements validés sont comptés. Aucune description, aucune identi
 
 ---
 
-## F03 — Créer un compte et se connecter
+## F03 : Créer un compte et se connecter
 
 **À quoi ça sert.** Rattacher chaque signalement à un compte, et permettre à chacun de suivre les siens.
 
@@ -79,7 +79,7 @@ Seuls les signalements validés sont comptés. Aucune description, aucune identi
 
 ---
 
-## F04 — Déposer un signalement
+## F04 : Déposer un signalement
 
 **À quoi ça sert.** Transformer un récit en informations structurées, que le modérateur peut évaluer.
 
@@ -106,7 +106,7 @@ Le [formulaire complet](04_regles_metier.md#le-formulaire-de-signalement) est d�
 
 ---
 
-## F05 — Suivre ses signalements
+## F05 : Suivre ses signalements
 
 **À quoi ça sert.** Savoir ce que devient ma déclaration, sans qu'elle soit publiée.
 
@@ -123,7 +123,7 @@ Je ne peux pas accéder aux signalements des autres.
 
 ---
 
-## F06 — Modérer un signalement
+## F06 : Modérer un signalement
 
 **À quoi ça sert.** Appliquer des critères communs et garder une trace de chaque décision, pour qu'elle reste explicable.
 
@@ -148,7 +148,7 @@ Si le signalement est validé, il compte désormais dans la synthèse.
 
 ---
 
-## F07 — Consulter l'historique de modération *(souhaitable)*
+## F07 : Consulter l'historique de modération *(souhaitable)*
 
 **À quoi ça sert.** Comprendre les décisions déjà prises sur un signalement, par exemple avant d'en corriger une.
 
@@ -162,7 +162,7 @@ Les décisions sont conservées dès le départ. Ce qui est optionnel ici, c'est
 
 ---
 
-## F08 — Contester une décision *(évolution future)*
+## F08 : Contester une décision *(évolution future)*
 
 **L'idée.** Permettre à quelqu'un qui estime qu'un signalement a été mal jugé (par exemple le titulaire légitime d'un numéro) de demander un réexamen. Une personne habilitée instruirait la demande et motiverait sa réponse.
 

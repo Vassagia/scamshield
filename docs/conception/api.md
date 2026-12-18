@@ -25,7 +25,7 @@ Il n'existe **aucune route publique** qui renvoie des signalements individuels.
 
 Le déclarant d'un signalement et l'auteur d'une décision ne sont jamais envoyés par le client : le serveur les déduit du compte connecté.
 
-## A01 — Rechercher un élément *(réalisée)*
+## A01 : Rechercher un élément *(réalisée)*
 
 `GET /api/reputation?type=TELEPHONE&valeur=079 123 45 67`
 
@@ -63,9 +63,9 @@ La réponse ne contient jamais d'identifiant de signalement, de description, d'i
 
 **Donnée externe (RDAP).** Pour un domaine, une URL ou une adresse e-mail, la réponse contient aussi un champ `domaine` : `{ "nom": "exemple.info", "date_creation": "2026-11-02", "age_jours": 10, "source": "RDAP" }`. La date vient du service public RDAP ; elle vaut `null` si le registre ne la publie pas (c'est le cas du registre suisse `.ch`), si le domaine est inconnu ou si le service ne répond pas. Pour un numéro de téléphone, `domaine` vaut `null`.
 
-## A02 et A03 — Compte et connexion *(réalisées)*
+## A02 et A03 : Compte et connexion *(réalisées)*
 
-**A02 — Créer un compte**
+**A02 : Créer un compte**
 
 `POST /api/comptes`
 
@@ -79,7 +79,7 @@ Le nom est obligatoire (100 caractères au plus). L'e-mail doit être valide et 
 { "utilisateur": { "id": 1, "name": "Léa Exemple", "email": "lea@exemple.ch", "roles": [] } }
 ```
 
-**A03 — Se connecter**
+**A03 : Se connecter**
 
 `POST /api/session` avec `email` et `password`. Réponse `200` :
 
@@ -93,7 +93,7 @@ Le client présente ensuite ce jeton dans l'en-tête `Authorization: Bearer <jet
 
 `DELETE /api/session` (connecté) invalide le jeton utilisé et renvoie `204`.
 
-## A04 — Déposer un signalement *(réalisée)*
+## A04 : Déposer un signalement *(réalisée)*
 
 ```json
 {
@@ -123,7 +123,7 @@ Valeurs acceptées :
 
 La valeur est normalisée et son format contrôlé ; l'élément est créé s'il n'existe pas encore, sinon le signalement est rattaché à l'élément existant. Le déclarant est toujours le compte connecté, et le statut toujours `EN_ATTENTE`, même si le client en envoie un autre. Le même incident (même élément, même date de contact, même compte) renvoie `422` avec le message « Vous avez déjà signalé cet élément pour un contact à cette date. »
 
-## A05 et A06 — Mes signalements *(réalisées)*
+## A05 et A06 : Mes signalements *(réalisées)*
 
 ```json
 {
@@ -135,11 +135,11 @@ La valeur est normalisée et son format contrôlé ; l'élément est créé s'il
 
 La liste (A05) est triée du plus récent au plus ancien. Le détail (A06) reprend tous les champs du formulaire, le statut et la date de dépôt (`depose_le`). Un signalement qui appartient à quelqu'un d'autre renvoie 404, comme s'il n'existait pas : on ne révèle pas son existence.
 
-## A07 et A08 — Examiner *(réalisées)*
+## A07 et A08 : Examiner *(réalisées)*
 
 La file (A07) a la même forme que la liste personnelle, limitée aux signalements en attente et sans ceux du modérateur connecté. Le détail (A08) reprend tous les champs et les décisions déjà prises. Si le modérateur est l'auteur du signalement, la réponse est 403.
 
-## A09 — Décider *(réalisée)*
+## A09 : Décider *(réalisée)*
 
 ```json
 { "nouveau_statut": "VALIDE", "justification": "Récit cohérent, demande d'installation d'un logiciel de prise en main à distance." }
@@ -193,7 +193,7 @@ C'est le format que Laravel produit par défaut pour les erreurs de validation (
 | A12 | F07 | UC09 | RM09, RM21, RM22, RM24 | TA18 |
 | A13 | F08 | UC10 | RM21 | TA19 |
 
-## A10 et A11 — Gérer les rôles *(réalisées)*
+## A10 et A11 : Gérer les rôles *(réalisées)*
 
 `GET /api/administration/utilisateurs` renvoie tous les comptes, triés par nom, avec leurs rôles et sans mot de passe. `PATCH /api/administration/utilisateurs/{id}/roles` reçoit la liste complète des rôles du compte, par exemple `{ "roles": ["MODERATEUR"] }` ; une liste vide retire tous les rôles. Les deux routes exigent le rôle d'administrateur, sinon `403` : le rôle de modérateur ne suffit pas. Un administrateur peut se donner le rôle de modérateur (le cumul est autorisé), mais il ne peut pas retirer son propre rôle d'administrateur (`422`), pour qu'il reste toujours quelqu'un capable de gérer les rôles. Un rôle inconnu renvoie `422`, un compte inconnu `404`.
 
