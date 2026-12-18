@@ -30,14 +30,14 @@ Les signalements individuels ne sont jamais publics, et une recherche sans résu
 | [Maquettes](docs/conception/maquettes.md) | Les écrans |
 | [Traçabilité et tests](docs/conception/tracabilite.md) | Des besoins aux tests, et l'état d'avancement |
 
-Le cahier des charges (v1.2, remis le 17 septembre 2026) n'est pas dans le dépôt : c'est un document Word, conservé avec les autres livrables.
+Le cahier des charges (version 1.3) et la documentation technique ne sont pas dans le dépôt : ce sont des documents Word et PDF, remis avec les autres livrables.
 
 ## Installer et lancer le projet
 
 **Prérequis** : Laragon (PHP 8.3, MySQL 8.4, Composer) et Git.
 
 1. Démarrer Laragon (« Start All ») pour lancer MySQL.
-2. Cloner le dépôt, puis dans le dossier `application` :
+2. Cloner le dépôt ou décompresser le zip, puis dans le dossier `application` :
    ```
    composer install
    copy .env.example .env
@@ -56,7 +56,9 @@ Le cahier des charges (v1.2, remis le 17 septembre 2026) n'est pas dans le dép�
    ```
    php artisan migrate
    php artisan db:seed
+   php artisan db:seed --class=DemoSeeder
    ```
+   La dernière commande charge les données de démonstration (voir plus bas).
 5. Lancer l'application :
    ```
    php artisan serve
@@ -80,9 +82,13 @@ php artisan test
 
 ## Où en est le projet
 
-- **Réalisé** : environnement, base de données complète (six entités), données de référence (rôles et catégories), normalisation des éléments, 43 tests automatisés lancés à chaque pull request.
-- **En cours** : authentification, routes de l'API, modération.
-- **À venir** : interface web, collection Postman, données de démonstration, analyse des solutions existantes.
+Le POC est terminé :
+
+- les fonctions F01 à F06 sont réalisées : recherche et synthèse, compte, dépôt et suivi des signalements, modération avec historique ;
+- la gestion des rôles (UC08) est réalisée ;
+- l'API expose 12 routes, l'interface web les utilise toutes ;
+- 134 tests automatisés tournent à chaque pull request, et la collection Postman compte 28 requêtes et 49 vérifications ;
+- la contestation d'une décision (F08) reste une évolution future.
 
 ## Données de démonstration
 
